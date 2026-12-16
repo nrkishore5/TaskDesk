@@ -120,6 +120,12 @@ button.th small{color:var(--mut);font-size:12.5px;line-height:1.35}
 .sbar{display:flex;gap:8px;align-items:center;margin:0 0 12px}.sbar input{flex:1}.sbar input:placeholder-shown+button{display:none}
 .row>.gqw{flex:1 1 150px;min-width:120px;max-width:560px;height:42px;align-self:flex-end;margin:0}
 @media(max-width:640px){.row>.gqw{flex:1 1 100px;min-width:90px;font-size:14px}}
+.spb{display:flex;flex-wrap:wrap;gap:6px 10px;margin:4px 0 8px;font-size:13px;flex:1 1 100%;width:100%;align-items:center}
+.spw{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;background:var(--overbg);border:1px solid var(--line);border-radius:10px;padding:3px 6px}
+.spw b{color:var(--over);text-decoration:underline wavy var(--over);text-underline-offset:3px;font-weight:600}
+.spw button{padding:3px 10px;min-height:30px;border-radius:999px;border:0;background:var(--accbg);color:var(--acc);font-size:13px;font-weight:600;cursor:pointer}
+.spw button.spx{background:transparent;color:var(--mut);min-width:30px;font-size:16px;padding:0}
+.spw i,.spb>i{color:var(--mut)}
 </style></head>
 <body><main>
 <div class="top"><h1>Task Desk<small id="dt"></small></h1><button class="bellb" data-a="rem" title="Reminders" aria-label="Reminders"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg><b id="rb"></b></button>
@@ -161,7 +167,7 @@ button.th small{color:var(--mut);font-size:12.5px;line-height:1.35}
 <div class="row"><div><label>Remind every (days)</label><input type="number" min="1" id="rp_f" value="1"></div><div><label>Start from</label><input type="date" id="rp_s"></div><div><label>Till (last date)</label><input type="date" id="rp_e"></div></div>
 <p class="meta">1 = daily, 7 = weekly, 30 = monthly. A due reminder keeps showing on the bell until you mark it done for that round.</p>
 <div class="row"><button class="pri" data-a="rsave">Save reminder</button><button data-a="rcancel">Cancel</button></div></div></dialog>
-<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.4.1 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
+<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.4.2 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -291,12 +297,15 @@ function detail(id){cur=id;const t=S.tasks.find(x=>x.id===id);if(!t)return;let p
 
 function closeP(t,done){return`<details ${done?'open':''}><summary>${done?'Closure details':'Close task'}</summary><div><label>Closed by</label><select id="cl_m">${opts(t.closeMethod)}</select><label>Closure date</label><input type="date" id="cl_d" value="${t.closedOn||today()}"><label>Closure remarks</label><textarea id="cl_r">${esc(t.closeRemarks||'')}</textarea><div class="row"><button class="pri" data-a="${done?'saveclose':'close'}">${done?'Save changes':'Close task'}</button></div></div></details>`}
 
-function mail(t){const me=S.set.me||'[Your name]',lc=(t.comments||[]).slice(-1)[0];let st,ask;
- if(t.status=='pending'){st=`The task is currently in progress, with a target closure date of ${fmt(t.target)}.`+(lc?` Latest update: ${lc.text}`:'');ask='I would be grateful for your consent to proceed and close this task once the work is complete. Please let me know if you would like any changes to the approach.'}
- else if(t.status=='followup'){st=`The task has been transferred to ${t.transferTo} for further action. I am following up every ${plural(t.followDays,'day')}, and the next follow-up is on ${fmt(t.nextFollow)}.`+(lc?` Latest update: ${lc.text}`:'');ask='Kindly confirm your consent to continue with the current arrangement, or advise if you would like any change.'}
+function mail(t){const me=S.set.me||'[Your name]',ld=i=>new Date(i).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
+ cm=(t.comments||[]).filter(c=>c&&String(c.text||'').trim()).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at))),
+ clip=(x,n)=>{x=String(x).trim();return x.length>n?x.slice(0,n-1).trimEnd()+'…':x};let st,ask;
+ if(t.status=='pending'){st=`The task is currently in progress, with a target closure date of ${fmt(t.target)}.`;ask='I would be grateful for your consent to proceed and close this task once the work is complete. Please let me know if you would like any changes to the approach.'}
+ else if(t.status=='followup'){st=`The task has been transferred to ${t.transferTo} for further action. I am following up every ${plural(t.followDays,'day')}, and the next follow-up is on ${fmt(t.nextFollow)}.`;ask='Kindly confirm your consent to continue with the current arrangement, or advise if you would like any change.'}
  else{st=`The task was closed on ${fmt(t.closedOn)} (${t.closeMethod}). Closure remarks: ${t.closeRemarks}`;ask='Kindly confirm your consent to treat this task as closed, or let me know if it should be reopened.'}
+ const ups=cm.length?`Progress so far (${plural(cm.length,'update')}${cm.length>1?', '+ld(cm[0].at)+' to '+ld(cm[cm.length-1].at):''}):\n`+cm.map((c,i)=>`${i+1}. ${ld(c.at)}: ${clip(c.text,600).replace(/\n+/g,'\n    ')}${cm.length>1&&i==cm.length-1?' (latest)':''}`).join('\n'):'No progress updates have been logged yet.';
  $('#e_to').value=t.reportMail||'';$('#e_sub').value='Task update and consent request: '+t.desc.slice(0,80);
- $('#e_body').value=`Dear ${t.reportTo||'Sir/Madam'},\n\nI hope you are doing well. I am writing with an update on the following task.\n\nTask ID: ${t.no}\nRequest ID: ${t.reqId||'-'}\nTask: ${t.desc}\nAssigned by: ${t.givenBy}\nCreated: ${fmt(t.created)}\nTarget closure: ${fmt(t.target)}\n\n${st}\n\n${ask}\n\nThank you for your time and support.\n\nWarm regards,\n${me}`;
+ $('#e_body').value=`Dear ${t.reportTo||'Sir/Madam'},\n\nI hope you are doing well. I am writing with an update on the following task.\n\nTask ID: ${t.no}\nRequest ID: ${t.reqId||'-'}\nTask: ${t.desc}\nAssigned by: ${t.givenBy}\nCreated: ${fmt(t.created)}\nTarget closure: ${fmt(t.target)}\nStatus: ${tst(t)}\n\n${st}\n\n${ups}\n\n${ask}\n\nThank you for your time and support.\n\nWarm regards,\n${me}`;
  $('#eml').showModal()}
 
 const need=(v,m)=>{if(!String(v).trim()){toast(m);return false}return true};
@@ -416,7 +425,9 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
  case'eclose':$('#eml').close();break;
  case'ecopy':navigator.clipboard.writeText(v('e_sub')+'\n\n'+v('e_body')).then(()=>toast('Copied'),()=>{$('#e_body').select();document.execCommand('copy');toast('Copied')});break;
  case'eopen':{const x=S.tasks.find(q=>q.id===cur);if(x&&v('e_to')&&!x.reportMail){x.reportMail=v('e_to');save()}
-  location.href='mailto:'+encodeURIComponent(v('e_to'))+'?subject='+encodeURIComponent(v('e_sub'))+'&body='+encodeURIComponent(v('e_body'));break}
+  {const to=v('e_to'),sub=v('e_sub'),body=v('e_body');let u='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+  if(u.length>1900){if(navigator.clipboard)navigator.clipboard.writeText(sub+'\n\n'+body).catch(()=>{});toast('Long message copied. Paste it into the email body.');u='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent('Paste the copied message here.')}
+  location.href=u;break}}
  case'export':{dlSave(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),'taskdesk-backup-'+today()+'.json');break}
  }}
 
@@ -577,6 +588,36 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#det'
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);this.scrollTop=0;requestAnimationFrame(()=>{this.scrollTop=0})}}
 const SV={note:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',plus:'M12 5v14M5 12h14',chevD:'M6 9l6 6 6-6',chevR:'M9 6l6 6-6 6',dD:'M7 7l5 5 5-5M7 13l5 5 5-5',dU:'M7 11l5-5 5 5M7 17l5-5 5 5',x:'M6 6l12 12M18 6L6 18',check:'M5 12l5 5L20 7',checkC:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12l3 3 5-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',save:'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',down:'M12 4v11M7 11l5 5 5-5M5 20h14',up:'M12 16V5M7 9l5-5 5 5M5 20h14',copy:'M9 9h11v11H9zM5 15H4V4h11v1',mail:'M3 6h18v12H3zM3 7l9 6 9-6',bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',userPlus:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M19 8v6M16 11h6',swap:'M4 8h14l-4-4M20 16H6l4 4',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M3 12a9 9 0 109-9 9 9 0 00-6 2.3L3 8M3 3v5h5',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',fwd:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12h8M13 8l4 4-4 4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',bars:'M5 20V10M12 20V4M19 20v-7',login:'M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3',logout:'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',key:'M15 7a4 4 0 11-3.5 5.9L4 20v-3h3v-3h3l1.9-1.9A4 4 0 0115 7z',sl:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4'};
 const MAP={rdue:'redo',gqx:'x',radd:'plus',nadd:'plus',nsave:'save',ndel:'trash',ncancel:'x',nedit:'pen',natx:'x',rsave:'save',rdel:'trash',rcancel:'x',rclose:'x',redit:'pen',rdone:'check',add:'plus',aadd:'plus',madd:'plus',madd2:'plus',madd3:'userPlus',addm:'userPlus',expall:'dD',secall:'dD',colall:'dU',seccol:'dU',x:'x',fcancel:'x',acancel:'x',mcancel:'x',eclose:'x',ccancel:'x',cfno:'x',mrm:'x',fsave:'save',asavenew:'save',asave:'save',saveclose:'save',savem:'save',msave:'save',csave:'save',fdel:'trash',adel:'trash',delm:'trash',mdel:'trash',cfyes:'trash',comment:'send',acom:'send',eopen:'send',ecopy:'copy',mail:'mail',edit:'pen',medit:'pen',cedit:'pen',open:'open',transfer:'swap',followed:'checkC',close:'checkC',popx:'check',takeback:'undo',reopen:'redo',xlsx:'down',repid:'down',repclosed:'down',repmem:'down',repmeet:'down',export:'down',impb:'up',lgin:'login',lgnew:'userPlus',lgreset:'key',lgout:'logout',notif:'bell'},TABIC={notes:'note',pending:'clock',followup:'fwd',closed:'checkC',teamact:'list',meet:'cal',reports:'bars',settings:'sl'};
+
+/* ===== In-app spell check with suggestions (dictionary runs in a background worker) ===== */
+const SPK='taskdesk.dict',SPI=new Set(['followup','followups','fse','oem','tele','reopen','reopened','reopening','bpcl','esp']),spc=new Map(),SPRX=/[A-Za-z]+(?:['’][A-Za-z]+)?/g;let SPW=null,spOff=false,spT=0;
+try{JSON.parse(localStorage.getItem(SPK)||'[]').forEach(w=>SPI.add(w))}catch(e){}
+const spSave=()=>{try{localStorage.setItem(SPK,JSON.stringify([...SPI].slice(-500)))}catch(e){}};
+function spW(){if(SPW||spOff)return SPW;try{const src=`importScripts('https://cdn.jsdelivr.net/npm/typo-js@2.0.0/typo.js');let T=null;const U='https://cdn.jsdelivr.net/npm/dictionary-en@4.0.0/index.';
+const rdy=Promise.all([fetch(U+'aff').then(r=>r.text()),fetch(U+'dic').then(r=>r.text())]).then(x=>{T=new Typo('en_US',x[0],x[1])});
+onmessage=async e=>{try{await rdy}catch(x){postMessage({fail:1});return}const ws=e.data.words,bad=ws.filter(w=>!T.check(w));postMessage({chk:ws,bad});for(const w of bad)postMessage({w,s:T.suggest(w,4)})}`;
+ SPW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+ SPW.onmessage=e=>{const d=e.data;if(d.fail){spOff=true;return}
+  if(d.chk){d.chk.forEach(w=>spc.set(w,{bad:d.bad.includes(w),s:null}));}else if(d.w){const c=spc.get(d.w)||{bad:true};c.s=d.s;spc.set(d.w,c)}
+  const a=document.activeElement;if(spElig(a))spDraw(a);document.querySelectorAll('.spb').forEach(b=>{const p=b.previousElementSibling;if(p&&p!==a)spDraw(p)})};
+ SPW.onerror=()=>{spOff=true}}catch(e){spOff=true}return SPW}
+const spElig=t=>!!(t&&t.matches&&t.matches('textarea,input:not([type]),input[type=text]')&&!['f_rid','ri_v','gq','lg_e','e_to'].includes(t.id));
+function spTokens(v){const o=[];let m;SPRX.lastIndex=0;while((m=SPRX.exec(v))){const w=m[0].replace('’',"'"),p=v[m.index-1]||'',n=v[m.index+m[0].length]||'';
+ if(w.length<3||SPI.has(w.toLowerCase())||w===w.toUpperCase()||/[a-z][A-Z]/.test(w)||/[@\/._\-#\d]/.test(p)||/[@\d]/.test(n))continue;o.push(w)}return[...new Set(o)]}
+function spRun(el){if(spOff||!spElig(el)||!el.isConnected)return;const ws=spTokens(el.value||''),nw=ws.filter(w=>!spc.has(w));if(nw.length){const w=spW();if(w)w.postMessage({words:nw})}spDraw(el)}
+const spSug=(w,a)=>{const lo=w[0]==w[0].toLowerCase(),seen=new Set(),o=[];(a||[]).forEach(x=>{const k=x.toLowerCase();if(seen.has(k))return;seen.add(k);o.push(lo&&a.some(y=>y==k)?k:x)});return o.slice(0,3)};
+function spDraw(el){if(!el.isConnected)return;let bar=el.nextElementSibling;if(!(bar&&bar.classList.contains('spb')))bar=null;
+ const bad=spTokens(el.value||'').filter(w=>{const c=spc.get(w);return c&&c.bad});
+ if(!bad.length){if(bar)bar.remove();return}
+ if(!bar){bar=document.createElement('div');bar.className='spb';el.insertAdjacentElement('afterend',bar)}
+ bar.innerHTML=bad.slice(0,4).map(w=>{const c=spc.get(w),s=spSug(w,c.s);return`<span class="spw"><b>${esc(w)}</b>${s.length?s.map(x=>`<button type="button" data-sw="${esc(w)}" data-sg="${esc(x)}">${esc(x)}</button>`).join(''):`<i>${c.s?'no suggestion':'checking…'}</i>`}<button type="button" class="spx" data-ig="${esc(w)}" title="Add to my dictionary">+</button></span>`}).join('')+(bad.length>4?`<i>+${bad.length-4} more</i>`:'')}
+const spCase=(m,g)=>m===m.toUpperCase()&&m.length>1?g.toUpperCase():m[0]!==m[0].toLowerCase()?g[0].toUpperCase()+g.slice(1):g;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.spb button');if(!b)return;e.preventDefault();e.stopPropagation();const el=b.closest('.spb').previousElementSibling;if(!el)return;
+ if(b.dataset.sw){const bad=b.dataset.sw,g=b.dataset.sg;el.value=el.value.replace(SPRX,m=>m.replace('’',"'")===bad?spCase(m,g):m);el.dispatchEvent(new Event('input',{bubbles:true}))}
+ else if(b.dataset.ig){SPI.add(b.dataset.ig.toLowerCase());spSave();spDraw(el)}
+ try{el.focus()}catch(x){}},true);
+document.addEventListener('input',e=>{if(spElig(e.target)){clearTimeout(spT);const t=e.target;spT=setTimeout(()=>spRun(t),450)}});
+document.addEventListener('focusin',e=>{const t=e.target;if(spElig(t))setTimeout(()=>spRun(t),60)});
 let fx=0;
 function fix(){fx=0;
  $$('button[data-a]:not([data-ic])').forEach(b=>{b.dataset.ic=1;const a=b.dataset.a;let k=MAP[a];if(a=='tab')k=TABIC[b.dataset.t];if(a=='tog')k=b.textContent.includes('▾')?'chevD':'chevR';if(!k)return;
