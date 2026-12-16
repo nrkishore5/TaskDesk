@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Task Desk</title>
+<meta name="claude:search" content="Task Desk is a task and team activity tracker. Add tasks with target dates, follow up with team members, track recurring activities, keep meeting logs with member comments, and download Excel reports. Works on laptop and phone.">
 <style>
-#auth[hidden],#mainApp[hidden]{display:none!important}
 :root{--bg:#E9EEF1;--paper:#fff;--ink:#17212B;--mut:#5B6B79;--line:#CBD5DC;--acc:#0B6E8E;--accbg:#E1F1F6;--over:#B3261E;--overbg:#FBE9E7;--today:#8A5200;--todaybg:#FFEFCC;--soon:#6B5B00;--soonbg:#FFF8D6;--ok:#2F6B4F;--okbg:#E4F2EA}
 @media(prefers-color-scheme:dark){:root{--bg:#10171D;--paper:#18222B;--ink:#E7EDF1;--mut:#9AABB8;--line:#2D3B47;--acc:#5BC0DE;--accbg:#173543;--over:#FF8A80;--overbg:#3A1E1C;--today:#FFC857;--todaybg:#3A2E12;--soon:#E8D66A;--soonbg:#332F12;--ok:#7FD1A5;--okbg:#17302331}}
 *{box-sizing:border-box}html,body{margin:0}
@@ -67,24 +67,31 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}main
 .ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0;padding:6px 0;border-top:1px solid var(--line)}.ck input{width:auto}
 .ib{display:inline-flex;align-items:center}.ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;margin-right:6px}
 details.panel{padding:0 14px}details.panel>summary{font-size:16px}details.panel>div{padding-bottom:14px}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}body{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}#ft{bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:12px}
+.kpi{padding:7px 12px;border-radius:10px;border-left:4px solid var(--acc);display:flex;flex-direction:column;gap:1px;box-shadow:0 1px 2px #0000000d}
+.kpi b{font-size:20px;line-height:1.15}.kpi span{font-size:12px;line-height:1.25}.kpi.r{border-left-color:var(--rd)}
+dialog{overscroll-behavior:contain}
+@media(max-width:640px){dialog{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100vh;height:100dvh;max-height:100dvh;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;border-radius:0}}
+dialog .dh{position:sticky;top:0;z-index:3;background:var(--paper);padding:4px 0 8px;margin-bottom:4px}
+button.sym{width:42px;height:42px;min-width:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:var(--accbg);color:var(--acc);box-shadow:0 1px 2px #0002;transition:transform .08s,filter .15s}
+button.sym svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:0}
+button.sym:hover{filter:brightness(.95)}button.sym:active{transform:scale(.92)}
+button.sym.pri{background:var(--acc);color:#fff;box-shadow:0 2px 6px #0003}
+@media(prefers-color-scheme:dark){button.sym.pri{color:#06232D}}
+button.sym.danger{background:var(--overbg);color:var(--over)}
+button.sym.ic,button.sym.chev{width:36px;height:36px;min-width:36px;border-radius:10px;background:transparent;box-shadow:none}
+button.sym.ic:hover,button.sym.chev:hover{background:var(--accbg)}
+.row>button.sym{align-self:flex-end}
+.tabs button.sym{width:auto;height:44px;min-width:46px;padding:0 12px;font-size:14px;gap:6px;white-space:nowrap;border-radius:12px 12px 0 0;background:none;color:var(--mut);box-shadow:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.sym.on{color:var(--acc);background:var(--accbg);border-bottom-color:var(--acc)}
+.tabs button.sym b{margin-left:0}
+.tabs{gap:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tabs button.sym,.tabs button.sym svg,.tabs button.sym span,.tabs button.sym b{flex:0 0 auto}.tabs button.sym{padding:0 10px}
+.tabs button.sym b{min-width:20px;text-align:center;line-height:20px}
 </style></head>
-<body>
-<div id="auth" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)">
-  <section style="width:min(440px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 12px 35px #00000012">
-    <h1 style="margin:0 0 4px;color:var(--ink)">Task Desk</h1>
-    <p class="meta" style="margin:0 0 16px">Secure cloud access · Sign in on any device</p>
-    <label>Email address</label><input id="auth_email" type="email" autocomplete="username" placeholder="you@example.com">
-    <label>Password</label><input id="auth_password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-    <p id="auth_msg" class="meta" role="status">Sign in to access your cloud-synchronised Task Desk.</p>
-    <div class="row"><button class="pri" id="auth_signin">Sign in</button><button id="auth_signup">Create account</button></div>
-    <div class="row"><button id="auth_reset">Forgot password?</button></div>
-    <p class="meta" style="margin-top:14px">Your records are stored in your private cloud account. Use the same email and password on every device.</p>
-  </section>
-</div>
-<main id="mainApp" hidden>
+<body><main>
 <div class="top"><h1>Task Desk<small id="dt"></small></h1>
-  <span id="sync_status" style="font-size:12px;color:#A9BBCF">Not connected</span>
-  <button id="auth_signout" type="button">Sign out</button>
 </div>
 <div id="app"></div></main>
 
@@ -109,41 +116,43 @@ details.panel{padding:0 14px}details.panel>summary{font-size:16px}details.panel>
 <div class="row"><button class="pri" data-a="asavenew">Save activity</button><button data-a="acancel">Cancel</button></div></dialog>
 <dialog id="pop"><h2 style="margin:0 0 8px;font-size:18px">Needs your attention</h2><ul class="log" id="pop_l"></ul><div class="row"><button class="pri" data-a="popx">Got it</button></div></dialog>
 <dialog id="mfrm"></dialog>
+<dialog id="cfm"><p id="cf_m" style="margin:0 0 6px"></p><div class="row"><button class="danger" data-a="cfyes">Yes, delete</button><button data-a="cfno">Cancel</button></div></dialog>
 <dialog id="ced"><h2 style="margin:0 0 4px;font-size:18px">Edit comment</h2><textarea id="ce_t" style="min-height:110px"></textarea><div class="row"><button class="pri" data-a="csave">Save</button><button data-a="ccancel">Cancel</button></div></dialog>
-<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.1.0</div>
+<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.3.2 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// Add your Supabase Project URL and anon/public key here (never use a service_role key).
-const SUPABASE_URL = "https://wywmxkqfkjiqdoidzzgj.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WoofXbNsV3QjbIGxVRkLgg_gl-_PK0y";
 const K='taskdesk.v1';
 let S={tasks:[],team:[],acts:[],meet:[],nt:{},set:{open:false,days:3,me:''}},tab='pending',cur=null,exp={},editId=null;
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-let cloudClient=null, cloudReady=false, cloudUserId=null, cloudTimer=null, cloudBusy=false;
-const setSyncStatus=(msg,bad=false)=>{const e=document.getElementById('sync_status');if(e){e.textContent=msg;e.style.color=bad?'#FFB4AB':'#A9BBCF'}};
-const save=()=>{
-  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
-  if(cloudReady && cloudClient && cloudUserId){
-    clearTimeout(cloudTimer);
-    cloudTimer=setTimeout(pushCloud,800);
-    setSyncStatus('Changes waiting to sync…');
-  }
-};
-async function pushCloud(){
-  if(!cloudReady || !cloudClient || !cloudUserId || cloudBusy)return;
-  cloudBusy=true; setSyncStatus('Syncing…');
-  try{
-    const {error}=await cloudClient.from('taskdesk_data').upsert(
-      {user_id:cloudUserId,data:S,updated_at:new Date().toISOString()},
-      {onConflict:'user_id'}
-    );
-    if(error)throw error;
-    setSyncStatus('All changes synced');
-  }catch(e){console.error(e);setSyncStatus('Sync failed — check connection',true)}
-  finally{cloudBusy=false}
-}
+const COLS=['tasks','acts','meet','team'],sync={},remote={},seen={};let DB=null,ready=false,busy=false,pt=0,pushing=0;
+const J=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,q)=>(o[q]=v[q],o),{}):v);
+const sst=m=>{const e=document.getElementById('sy');if(e)e.textContent=m};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(DB&&ready){busy=true;clearTimeout(pt);pt=setTimeout(push,400)}};
+async function push(){if(pushing){pt=setTimeout(push,300);return}pushing=1;
+ try{for(const c of COLS){const cur=new Set();for(const x of S[c]){const j=J(x),k=c+'/'+x.id;cur.add(k);if(sync[k]!==j){await DB.doc(k).set(JSON.parse(j));sync[k]=j}}
+  for(const k of Object.keys(sync))if(k.startsWith(c+'/')&&!cur.has(k)){await DB.doc(k).delete();delete sync[k]}}
+  const m=J({set:S.set,seq:S.seq||{}});if(sync.meta!==m){await DB.doc('meta/state').set(JSON.parse(m));sync.meta=m}sst('Synced')}
+ catch(e){pushing=0;sst('Sync failed, retrying');pt=setTimeout(push,15000);return}
+ pushing=0;busy=false;reconcile()}
+const differs=c=>remote[c].length!=S[c].length||remote[c].some(d=>sync[c+'/'+d.id]!==J(d));
+function adopt(c){S[c]=remote[c].slice();Object.keys(sync).forEach(k=>{if(k.startsWith(c+'/'))delete sync[k]});remote[c].forEach(d=>sync[c+'/'+d.id]=J(d));
+ S.seq=S.seq||{t:500000,a:600000};S.tasks.forEach(t=>S.seq.t=Math.max(S.seq.t,t.no||0));S.acts.forEach(a=>S.seq.a=Math.max(S.seq.a,a.no||0));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function safeRender(){const a=document.activeElement;if(document.querySelector('dialog[open]')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;render()}
+function reconcile(){if(busy||!DB)return;
+ if(!ready){if(!COLS.every(c=>seen[c]))return;ready=true;
+  if(!COLS.some(c=>remote[c].length)&&COLS.some(c=>S[c].length)){busy=true;sst('Uploading…');push();return}
+  COLS.forEach(adopt);sst('Synced');render();popup();return}
+ let ch=0;COLS.forEach(c=>{if(differs(c)){adopt(c);ch=1}});if(ch)safeRender()}
+async function dbInit(){try{DB=await claude.use('db')}catch(e){DB=null}
+ if(!DB){sst('This device only');popup();return}
+ sst('Connecting…');
+ COLS.forEach(c=>DB.collection(c).onSnapshot(sn=>{if(sn.metadata.fromCache||sn.metadata.hasPendingWrites)return;remote[c]=sn.docs.map(d=>d.data());seen[c]=1;reconcile()},()=>sst('Sync error')));
+ DB.doc('meta/state').onSnapshot(sn=>{if(sn.metadata.fromCache||sn.metadata.hasPendingWrites||!sn.exists||busy)return;const d=sn.data();S.set=Object.assign(S.set,d.set||{});S.seq=S.seq||{t:500000,a:600000};Object.keys(d.seq||{}).forEach(k=>S.seq[k]=Math.max(S.seq[k]||0,d.seq[k]))});
+ setTimeout(()=>{if(!ready)sst('Not synced yet')},10000)}
+async function dlSave(blob,name){try{const d=await claude.use('downloads');if(d){await d.save({filename:name,data:blob});toast('Saved '+name);return}}catch(e){if(e&&e.code=='declined')return;if(e&&e.message){toast(e.message);return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+let cfn=null;const cf=(m,fn)=>{cfn=fn;document.getElementById('cf_m').textContent=m;document.getElementById('cfm').showModal()};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const dd=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
@@ -157,7 +166,7 @@ const toast=m=>{const e=$('#toast');e.textContent=m;e.style.display='block';setT
 const METHODS=['Remote alone','With FSE visit','Remote post FSE visit','Tele support','Vendor / OEM support','Other'];
 const opts=(sel)=>METHODS.map(m=>`<option ${m===sel?'selected':''}>${m}</option>`).join('');
 const plural=(n,w)=>n+' '+w+(n==1?'':'s');
-const P=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,IPL=P('M12 5v14M5 12h14'),IEX=P('M7 7l5 5 5-5M7 13l5 5 5-5'),ICO=P('M7 11l5-5 5 5M7 17l5-5 5 5'),IED=P('M4 20h4L19 9l-4-4L4 16zM14 6l4 4');
+const P=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,IPL=P('M12 5v14M5 12h14'),IEX=P('M7 7l5 5 5-5M7 13l5 5 5-5'),ICO=P('M7 11l5-5 5 5M7 17l5-5 5 5'),IED=P('M4 20h4L19 9l-4-4L4 16zM14 6l4 4'),IOP=P('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5');
 const barBtns=(a,l)=>`<button class="pri ib" data-a="${a}">${IPL}${l}</button><button class="ib" data-a="expall">${IEX}Expand all</button><button class="ib" data-a="colall">${ICO}Collapse all</button>`;
 const EI=(k,i)=>`<button class="ic" data-a="cedit" data-k="${k}" data-i="${i}" title="Edit comment">${IED}</button>`;
 const cli=(c,i,k,pre)=>`<li style="display:flex;gap:6px"><div style="flex:1">${esc(c.text)}<em>${pre||''}${stamp(c.at)}${c.edited?', edited '+stamp(c.edited):''}</em></div>${EI(k,i)}</li>`;
@@ -174,7 +183,7 @@ function card(t){const o=isOpen(t.id);let cls,chip,body;
   body=`<div><span>Transferred to</span>${esc(t.transferTo)}</div><div><span>Follow-up every</span>${plural(t.followDays,'day')}</div><div><span>Next follow-up</span>${fmt(t.nextFollow)}</div><div><span>Target to close</span>${fmt(t.target)}</div>`}
  else{cls='';chip='Closed '+fmt(t.closedOn);
   body=`<div><span>Closed by</span>${esc(t.closeMethod)}</div><div><span>Report to</span>${esc(t.reportTo)}</div><div style="grid-column:1/-1"><span>Closure remarks</span>${esc(t.closeRemarks)}</div>`}
- return`<article class="card ${cls}${t.reopened?' reo-c':''}" data-id="${t.id}"><header><button class="chev" data-a="tog" title="Expand or collapse">${o?'▾':'▸'}</button><div class="ttl">${esc(t.desc)}<small class="meta" style="display:block;font-weight:400">Task ${t.no}${t.reqId?', Request '+esc(t.reqId):''}</small></div>${t.reopened?'<span class="reo">Reopened Task</span>':''}<span class="chip ${cls||'ok'}">${chip}</span><button data-a="open">Open</button></header>${o?`<div class="grid">${body}</div>`:''}</article>`}
+ return`<article class="card ${cls}${t.reopened?' reo-c':''}" data-id="${t.id}"><header><button class="chev" data-a="tog" title="Expand or collapse">${o?'▾':'▸'}</button><div class="ttl">${esc(t.desc)}<small class="meta" style="display:block;font-weight:400">Task ${t.no}${t.reqId?', Request '+esc(t.reqId):''}</small></div>${t.reopened?'<span class="reo">Reopened Task</span>':''}<span class="chip ${cls||'ok'}">${chip}</span><button class="ic" data-a="open" title="Open">${IOP}</button></header>${o?`<div class="grid">${body}</div>`:''}</article>`}
 
 function render(){
  $('#tm').innerHTML=S.team.map(m=>`<option value="${esc(m.name)}">`).join('');$('#dt').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -182,10 +191,10 @@ function render(){
  const fu=by('followup').filter(t=>t.nextFollow<=td),od=by('pending').filter(t=>t.target<td);
  let h='';
  if(fu.length||od.length){h+=`<details class="rem" open><summary>Reminders (${fu.length+(od.length?1:0)})</summary>`+
-  fu.map(t=>`<div data-id="${t.id}"><span>Follow up with <b>${esc(t.transferTo)}</b> on “${esc(t.desc.slice(0,70))}” (due ${fmt(t.nextFollow)})</span><button data-a="open">Open</button></div>`).join('')+
+  fu.map(t=>`<div data-id="${t.id}"><span>Follow up with <b>${esc(t.transferTo)}</b> on “${esc(t.desc.slice(0,70))}” (due ${fmt(t.nextFollow)})</span><button class="ic" data-a="open" title="Open">${IOP}</button></div>`).join('')+
   (od.length?`<div><span>${plural(od.length,'pending task')} past the target date</span><button data-a="tab" data-t="pending">View</button></div>`:'')+`</details>`}
 if(tab!='teamact'&&tab!='meet')h+=taskKpis();
- const names={pending:'Pending',followup:'Followup',closed:'Closed',teamact:'Team activity',meet:'Meeting',team:'Team',reports:'Reports',settings:'Settings'},cn={meet:S.meet.length,pending:by('pending').length,followup:by('followup').length,closed:by('closed').length,teamact:S.acts.filter(a=>effS(a)!='closed').length};
+ const names={pending:'Pending',followup:'Followup',closed:'Closed',teamact:'Team activity',meet:'Meeting',reports:'Reports',settings:'Settings'},cn={meet:S.meet.length,pending:by('pending').length,followup:by('followup').length,closed:by('closed').length,teamact:S.acts.filter(a=>effS(a)!='closed').length};
  h+=`<nav class="tabs">`+Object.keys(names).map(k=>`<button class="${tab==k?'on':''}" data-a="tab" data-t="${k}">${names[k]}${k in cn?`<b>${cn[k]}</b>`:''}</button>`).join('')+`</nav>`;
  if(tab=='settings')h+=settings();else if(tab=='meet')h+=meetTab();else if(tab=='team')h+=teamTab();else if(tab=='teamact')h+=teamAct();else if(tab=='reports')h+=reportsTab();
  else{let L=by(tab);h+=`<div class="row" style="margin:0 0 12px">${barBtns('add','Add task')}</div>`;
@@ -194,11 +203,12 @@ if(tab!='teamact'&&tab!='meet')h+=taskKpis();
  $('#app').innerHTML=h;crList()}
 
 function settings(){const s=S.set;return`<div class="row" style="margin:0 0 6px"><button data-a="secall">Expand all sections</button><button data-a="seccol">Collapse all sections</button></div>
-<details open><summary>Display</summary><div><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" style="width:auto" id="s_open" ${s.open?'checked':''}> Show task cards expanded by default</label><p class="meta">Each card also has its own ▸ arrow, and the toolbar above the cards has Expand all / Collapse all.</p></div></details>
+<details open><summary>Team members</summary><div>${teamTab()}</div></details>
+<details><summary>Display</summary><div><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" style="width:auto" id="s_open" ${s.open?'checked':''}> Show task cards expanded by default</label><p class="meta">Each card also has its own ▸ arrow, and the toolbar above the cards has Expand all / Collapse all.</p></div></details>
 <details><summary>Reminders</summary><div><label>Default follow-up period when transferring (days)</label><input type="number" min="1" id="s_days" value="${s.days}"></div></details>
 <details><summary>Email signature</summary><div><label>Your name (used in generated emails)</label><input id="s_me" value="${esc(s.me)}"></div></details>
 <details><summary>Notifications</summary><div><p class="meta">Status: ${'Notification' in window?Notification.permission:'not supported'}. Overdue, due-today and follow-up alerts also pop up when you open the app.</p><div class="row"><button data-a="notif">Enable notifications</button></div></div></details>
-<details><summary>Backup</summary><div><p class="meta">Your signed-in Task Desk data is stored in your private cloud account and syncs across devices. Export a JSON backup regularly as an extra precaution.</p><div class="row"><button data-a="export">Export backup</button><input type="file" id="s_imp" accept=".json" style="padding:4px"></div></div></details>
+<details><summary>Backup</summary><div><p class="meta">Your data syncs to the cloud when this page is opened from its claude.ai link, so laptop and phone stay the same. Export a backup now and then; importing a backup replaces the synced data.</p><div class="row"><button data-a="export">Export backup</button><button data-a="impb">Import backup</button><input type="file" id="s_imp" accept=".json" hidden></div></div></details>
 <details><summary>Open automatically when the laptop starts</summary><div><p><b>Windows:</b> save TaskDesk.html in a permanent folder, right-click it, choose Create shortcut, press Win+R, type <code>shell:startup</code>, press Enter, and move the shortcut into that folder.</p><p><b>Mac:</b> System Settings, General, Login Items, add TaskDesk.html.</p><p class="meta">Always open the same file in the same browser, or your saved tasks will appear empty.</p></div></details>`}
 
 function form(id){editId=id||null;const t=S.tasks.find(x=>x.id===id)||{};
@@ -246,7 +256,7 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
   if(editId){const x=S.tasks.find(q=>q.id===editId);Object.assign(x,d);log(x,'Task details edited')}
   else{const n=Object.assign({id:'t'+Date.now(),no:newNo('t'),status:'pending',comments:[],history:[]},d);log(n,'Task created','new');const o=v('f_own');if(o){Object.assign(n,{status:'followup',owner:o,transferTo:o,followDays:S.set.days,nextFollow:addD(today(),S.set.days)});log(n,'Assigned to '+o)}S.tasks.push(n);tab=o?'followup':'pending'}
   save();$('#frm').close();render();if($('#det').open&&editId)detail(editId);toast('Task saved');break}
- case'fdel':if(confirm('Delete this task permanently?')){S.tasks=S.tasks.filter(x=>x.id!==editId);save();$('#frm').close();$('#det').close();render()}break;
+ case'fdel':cf('Delete this task permanently?',()=>{S.tasks=S.tasks.filter(x=>x.id!==editId);save();$('#frm').close();$('#det').close();render()});break;
  case'comment':if(!need(v('c_new'),'Write a comment first'))return;t.comments.push({at:new Date().toISOString(),text:v('c_new').trim()});log(t,'Comment added');done(id,'Comment added');break;
  case'transfer':{const nm=(v('tr_sel')||v('tr_to')).trim();if(!need(nm,'Enter who the task is transferred to'))return;const mm=S.team.find(m=>m.name.toLowerCase()==nm.toLowerCase());const n=Math.max(1,+v('tr_d')||S.set.days);
   Object.assign(t,{status:'followup',owner:mm?mm.name:'',transferTo:mm?mm.name:nm,followDays:n,nextFollow:addD(today(),n)});log(t,`Transferred to ${t.transferTo}, follow-up every ${plural(n,'day')}`+(v('tr_n')?`. Note: ${v('tr_n')}`:''));
@@ -260,7 +270,7 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
   Object.assign(t,{closedOn:v('cl_d')||t.closedOn,closeMethod:v('cl_m'),closeRemarks:v('cl_r').trim()});log(t,`Closure details modified: ${t.closeMethod}. ${t.closeRemarks}`);done(id,'Closure updated');break;
  case'reopen':log(t,'Reopened'+(v('ro_r')?`: ${v('ro_r')}`:'')+` (was closed ${fmt(t.closedOn)}, ${t.closeMethod})`,'reopen');
   Object.assign(t,{status:'pending',reopened:true,owner:'',target:v('ro_t')||addD(today(),3),closedOn:''});save();$('#det').close();tab='pending';render();toast('Task reopened');break;
- case'aadd':if(!S.team.length){toast('Add a team member first in the Team tab');break}
+ case'aadd':if(!S.team.length){toast('Add a team member first in Settings');break}
   $('#a_m').innerHTML=S.team.map(m=>`<option>${esc(m.name)}</option>`).join('');$('#a_d').value='';$('#a_f').value=7;$('#a_s').value=today();$('#a_due').value=addD(today(),7);$('#afrm').showModal();break;
  case'acancel':$('#afrm').close();break;
  case'asavenew':{if(!need(v('a_d'),'Enter the activity description'))return;const f=Math.max(1,+v('a_f')||7),st=v('a_s')||today();
@@ -273,7 +283,7 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
  case'acom':{const a=S.acts.find(x=>x.id===id),tx=$('#ac_'+id).value.trim(),sv=$('#acs_'+id).value;if(!need(tx,'Write a comment first'))return;
   a.comments.push({at:new Date().toISOString(),text:tx,s:sv});if(sv=='done'){a.pendFrom=addD(today(),1);a.due=addD(today(),a.freq)}if(sv=='moved'){a.due=addD(a.due<today()?today():a.due,7);a.status='pending'}else a.status=sv;
   alog(a,'Comment with status '+CS[sv]+(sv=='done'?'. Pending days restart from '+fmt(a.pendFrom):sv=='moved'?'. Due moved to '+fmt(a.due):''));exp[id]=true;save();render();toast('Comment added');break}
- case'adel':if(confirm('Delete this activity permanently?')){S.acts=S.acts.filter(x=>x.id!==id);save();render()}break;
+ case'adel':cf('Delete this activity permanently?',()=>{S.acts=S.acts.filter(x=>x.id!==id);save();render()});break;
  case'repid':{const ty=v('ri_t'),ids=v('ri_v').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(!ids.length){toast('Enter an ID');break}
   let T=[],A=[];if(ty=='t')T=S.tasks.filter(t=>ids.includes(String(t.no)));else if(ty=='r')T=S.tasks.filter(t=>ids.includes((t.reqId||'').toLowerCase()));else A=S.acts.filter(a=>ids.includes(String(a.no)));
   if(!T.length&&!A.length){toast('No record found for that ID');break}
@@ -288,10 +298,11 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
   if(old!=nn){S.tasks.forEach(t=>{if(t.owner===old)t.owner=nn;if(t.transferTo===old)t.transferTo=nn});S.acts.forEach(a=>{if(a.member===old)a.member=nn});S.meet.forEach(x=>x.rows.forEach(r=>{if(r.name===old)r.name=nn}))}save();render();toast('Member updated');break}
  case'madd':mform();break;
  case'medit':mform(id);break;
+ case'madd3':msync();{const nm=v('m_cn').trim();if(!need(nm,'Type the person’s name'))return;mst.rows.push({name:nm,role:v('m_cr').trim(),text:''})}mdraw();break;
  case'madd2':msync();{const m=S.team.find(x=>x.name==v('m_add'));if(m)mst.rows.push({name:m.name,role:m.role,text:''})}mdraw();break;
  case'mrm':msync();mst.rows.splice(+b.dataset.i,1);mdraw();break;
  case'mcancel':$('#mfrm').close();break;
- case'mdel':if(confirm('Delete this meeting log permanently?')){S.meet=S.meet.filter(x=>x.id!==mst.id);save();$('#mfrm').close();render()}break;
+ case'mdel':cf('Delete this meeting log permanently?',()=>{S.meet=S.meet.filter(x=>x.id!==mst.id);save();$('#mfrm').close();render()});break;
  case'msave':msync();if(!need(mst.date,'Pick the meeting date')||!need(mst.log,'Write the meeting log'))return;
   if(mst.id)S.meet[S.meet.findIndex(x=>x.id===mst.id)]=mst;else{mst.id='mt'+Date.now();S.meet.push(mst)}save();$('#mfrm').close();tab='meet';render();toast('Meeting log saved');break
  case'repmem':{const m=v('rm_m'),so=v('rm_s'),td=today(),T=S.tasks.filter(t=>t.owner===m),A=S.acts.filter(x=>x.member===m).sort((a,b)=>a.no-b.no);
@@ -300,24 +311,27 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
   const mb=S.team.find(x=>x.name===m)||{},ao=A.filter(x=>effS(x)!='closed'),
   sm=[['Metric','Value'],['Team member',m],['Role',mb.role||''],['Sorted by',{t:'Task ID',r:'Request ID',a:'Activity ID'}[so]],['Report date',fmt(td)],['Tasks (total)',T.length],['Tasks open (followup)',T.filter(t=>t.status=='followup').length],['Tasks overdue',T.filter(t=>t.status=='followup'&&t.target<td).length],['Tasks closed',T.filter(t=>t.status=='closed').length],['Activities (total)',A.length],['Activities open',ao.length],['Activities overdue',ao.filter(x=>effS(x)!='done'&&x.due<td).length],['Activities closed',A.length-ao.length]];
   packXlsx([['Summary',sm]].concat(so=='a'?actSheets(A).concat(taskSheets(T)):taskSheets(T).concat(actSheets(A))),'TaskDesk-'+m.replace(/[^\w-]+/g,'_')+'-report.xlsx');break}
+ case'cfyes':{$('#cfm').close();const fn=cfn;cfn=null;if(fn)fn();break}
+ case'cfno':$('#cfm').close();break;
+ case'impb':$('#s_imp').click();break;
  case'popx':$('#pop').close();break;
  case'notif':if(!('Notification' in window)){toast('Notifications are not supported here');break}Notification.requestPermission().then(p=>{toast('Notifications '+p);notify();render()});break;
  case'addm':{if(!need(v('m_n'),'Enter the member name'))return;S.team.push({id:'m'+Date.now(),name:v('m_n').trim(),role:v('m_r').trim()});save();render();break}
- case'delm':if(confirm('Remove this member? Their tasks stay in your records.')){S.team=S.team.filter(m=>m.id!==b.dataset.m);save();render()}break;
+ case'delm':cf('Remove this member? Their tasks stay in your records.',()=>{S.team=S.team.filter(m=>m.id!==b.dataset.m);save();render()});break;
  case'xlsx':buildXlsx();break;
  case'mail':mail(t);break;
  case'eclose':$('#eml').close();break;
  case'ecopy':navigator.clipboard.writeText(v('e_sub')+'\n\n'+v('e_body')).then(()=>toast('Copied'),()=>{$('#e_body').select();document.execCommand('copy');toast('Copied')});break;
  case'eopen':{const x=S.tasks.find(q=>q.id===cur);if(x&&v('e_to')&&!x.reportMail){x.reportMail=v('e_to');save()}
   location.href='mailto:'+encodeURIComponent(v('e_to'))+'?subject='+encodeURIComponent(v('e_sub'))+'&body='+encodeURIComponent(v('e_body'));break}
- case'export':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='taskdesk-backup-'+today()+'.json';a.click();break}
+ case'export':{dlSave(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),'taskdesk-backup-'+today()+'.json');break}
  }}
 
 
 const teamOpen=()=>S.tasks.filter(t=>t.status=='followup'&&t.owner);
 const mstat=n=>{const L=S.tasks.filter(t=>t.owner===n),op=L.filter(t=>t.status=='followup');return{L,op,ov:op.filter(t=>t.target<today()).length,cl:L.filter(t=>t.status=='closed').length}};
 function trow(t){let c,l;if(t.status=='closed'){c='ok';l='Closed '+fmt(t.closedOn)}else[c,l]=due(t.target);
- return`<div class="trow" data-id="${t.id}"><span class="ttl">${esc(t.desc)}${t.reopened?' <i class="reo">Reopened Task</i>':''}<small class="meta" style="display:block">${t.status=='followup'?'Next follow-up '+fmt(t.nextFollow)+'. ':''}Target ${fmt(t.target)}</small></span><span class="chip ${c}">${l}</span><button data-a="open">Open</button></div>`}
+ return`<div class="trow" data-id="${t.id}"><span class="ttl">${esc(t.desc)}${t.reopened?' <i class="reo">Reopened Task</i>':''}<small class="meta" style="display:block">${t.status=='followup'?'Next follow-up '+fmt(t.nextFollow)+'. ':''}Target ${fmt(t.target)}</small></span><span class="chip ${c}">${l}</span><button class="ic" data-a="open" title="Open">${IOP}</button></div>`}
 function teamTab(){return`<div class="panel"><h3>Add team member</h3><div class="row" style="margin:0"><input id="m_n" placeholder="Member name"><input id="m_r" placeholder="Role (optional)"><button class="pri" data-a="addm">Add member</button></div></div>`+
  (S.team.map(m=>{const s=mstat(m.name);return`<details class="mem"><summary><b>${esc(m.name)}</b><small>${esc(m.role)}</small><span class="chip ${s.ov?'over':'ok'}">${s.op.length} open${s.ov?', '+s.ov+' overdue':''}</span><span class="chip ok">${s.cl} closed</span></summary><div>`+
   (s.L.length?s.L.slice().sort((a,b)=>a.target.localeCompare(b.target)).map(trow).join(''):'<p class="meta">No tasks yet. Assign one with Add task or Transfer.</p>')+`<div class="row"><input id="em_n_${m.id}" value="${esc(m.name)}" title="Name"><input id="em_r_${m.id}" value="${esc(m.role)}" placeholder="Role" title="Role"><button class="pri" data-a="savem" data-m="${m.id}">Save name / role</button><button class="danger" data-a="delm" data-m="${m.id}">Remove member</button></div></div></details>`}).join('')||'<div class="empty">Add your team members to track the work you assign to them.</div>')}
@@ -337,7 +351,7 @@ function actCard(a){const es=effS(a),o=isOpen(a.id),pd=pendDays(a);let dc='',dl=
 <div class="row"><button class="pri" data-a="asave">Save changes</button><button class="danger" data-a="adel">Delete activity</button></div>
 <details open><summary>Comments (${a.comments.length})</summary><div><ul class="log" style="padding:0">${a.comments.map((c,i)=>[c,i]).reverse().map(([c,i])=>cli(c,i,'a',CS[c.s]+', ')).join('')||'<li class="meta">No comments yet.</li>'}</ul><textarea id="ac_${a.id}" placeholder="Add a comment"></textarea><div class="row"><select id="acs_${a.id}">${so(es,CS)}</select><button class="pri" data-a="acom">Add comment</button></div><p class="meta">Choosing “Completed for this week” restarts the pending-day count from tomorrow and moves the due date forward by the repeat period. “Moved to next week” keeps it Pending and pushes the due date forward 7 days.</p></div></details>
 <details><summary>History (${a.history.length})</summary><ul class="log">${a.history.slice().reverse().map(c=>`<li>${esc(c.text)}<em>${stamp(c.at)}</em></li>`).join('')}</ul></details>`:'';
- return`<article class="card ${dc}" data-id="${a.id}"><header><button class="chev" data-a="tog" title="Expand or collapse">${o?'▾':'▸'}</button><div class="ttl">${esc(a.desc)}<small class="meta" style="display:block;font-weight:400">Activity ${a.no}, ${freqL(a.freq)}, started ${fmt(a.start)}${es=='closed'?'':', pending '+plural(pd,'day')}</small></div><span class="chip ${sc}">${ST[es]}</span>${dl?`<span class="chip ${dc}">${dl}</span>`:''}</header>${bd}</article>`}
+ return`<article class="card ${dc}" data-id="${a.id}"><header><button class="chev" data-a="tog" title="Expand or collapse">${o?'▾':'▸'}</button><div class="ttl">${esc(a.desc)}<small class="meta" style="display:block;font-weight:400">Activity ${a.no}, ${freqL(a.freq)}, started ${fmt(a.start)}${es=='closed'?'':', pending '+plural(pd,'day')}</small></div><span class="chip ${sc}">${ST[es]}</span>${dl?`<span class="chip ${dc}">${dl}</span>`:''}<button class="ic" data-a="tog" title="Open activity">${IOP}</button></header>${bd}</article>`}
 function teamAct(){const A=S.acts,td=today(),E=A.map(effS),n=x=>E.filter(e=>e==x).length;
  const ov=A.filter(a=>{const e=effS(a);return e!='closed'&&e!='done'&&a.due<td}).length,mx=Math.max(0,...A.filter(a=>effS(a)!='closed').map(pendDays));
  const h=`<div class="kpis">${kt(n('pending'),'Pending')}${kt(n('ongoing'),'On Going activity')}${kt(n('partial'),'Partial')}${kt(n('done'),'Completed for this week')}${kt(ov,'Overdue','r')}${kt(n('closed'),'Activity closed')}${kt(mx,'Longest pending (days)')}</div><div class="row" style="margin:0 0 12px">${barBtns('aadd','Add activity')}</div>`;
@@ -355,7 +369,7 @@ function actSheets(L){const h=[['Activity ID','Team member','Activity','Date and
 function reportPanels(){const cl=S.tasks.filter(t=>t.status=='closed').sort((a,b)=>a.no-b.no);
  return`<div class="panel"><h3>Report by ID</h3><p class="meta">Full record with comments and history. Task IDs start with 5, Activity IDs with 6. Separate several IDs with commas.</p><div class="row"><select id="ri_t"><option value="t">Task ID</option><option value="a">Activity ID</option><option value="r">Request ID</option></select><input id="ri_v" placeholder="e.g. 500001"><button class="pri" data-a="repid">Download</button></div></div>
 <div class="panel"><h3>Closed task / activity report</h3><div class="row"><input id="cr_q" placeholder="Search by ID, request ID, text or member"><select id="cr_ty"><option value="">Tasks and activities</option><option value="t">Tasks only</option><option value="a">Activities only</option></select><select id="cr_m"><option value="">All closure methods</option>${METHODS.map(m=>`<option>${m}</option>`).join('')}</select></div><div class="row"><div><label>Closed from</label><input type="date" id="cr_f"></div><div><label>Closed to</label><input type="date" id="cr_t"></div></div><label class="ck"><input type="checkbox" id="ck_all"> Select all shown</label><div id="cr_list"></div><div class="row"><button class="pri" data-a="repclosed">Download selected</button><span class="meta" id="cr_n"></span></div></div>
-<div class="panel"><h3>Team member report</h3>${S.team.length?`<div class="row"><select id="rm_m">${S.team.map(m=>`<option>${esc(m.name)}</option>`).join('')}</select><select id="rm_s"><option value="t">Task ID wise</option><option value="r">Request ID wise</option><option value="a">Activity ID wise</option></select><button class="pri" data-a="repmem">Download</button></div>`:'<p class="meta">Add team members in the Team tab first.</p>'}</div>`}
+<div class="panel"><h3>Team member report</h3>${S.team.length?`<div class="row"><select id="rm_m">${S.team.map(m=>`<option>${esc(m.name)}</option>`).join('')}</select><select id="rm_s"><option value="t">Task ID wise</option><option value="r">Request ID wise</option><option value="a">Activity ID wise</option></select><button class="pri" data-a="repmem">Download</button></div>`:'<p class="meta">Add team members in Settings first.</p>'}</div>`}
 const wrapP=s=>s.split('<div class="panel">').slice(1).map(p=>{const m=p.match(/^<h3>([\s\S]*?)<\/h3>([\s\S]*)<\/div>\s*$/);return m?`<details class="panel" open><summary>${m[1]}</summary><div>${m[2]}</div></details>`:'<div class="panel">'+p}).join('');
 function reportsTab(){return`<div class="row" style="margin:0 0 12px"><button class="ib" data-a="secall">${IEX}Expand all</button><button class="ib" data-a="seccol">${ICO}Collapse all</button></div>`+wrapP(reportsTab0()+reportPanels()+meetReport())}
 function meetReport(){return`<div class="panel"><h3>Meeting log report</h3>${S.meet.length?'<div class="row"><div><label>From</label><input type="date" id="mr_f"></div><div><label>To</label><input type="date" id="mr_t"></div><button class="pri" data-a="repmeet">Download</button></div>':'<p class="meta">No meeting logs yet. Add one in the Meeting tab.</p>'}</div>`}
@@ -395,26 +409,27 @@ function packXlsx(sh,fname){const H='<?xml version="1.0" encoding="UTF-8" standa
  ['xl/workbook.xml',H+`<workbook xmlns="${M}" xmlns:r="${R}"><sheets>`+sh.map((x,i)=>`<sheet name="${x[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'],
  ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sh.map((x,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sh.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
  ['xl/styles.xml',H+`<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF12263F"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`]].concat(sh.map((x,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(x[1])]));
- const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=fname;a.click();toast('Excel report downloaded')}
+ dlSave(zip(files),fname)}
 let ceo=null,mst=null;const crSel=new Set(),isL1=m=>(m.role||'').trim().toLowerCase()=='l1';
 function meetTab(){const M=S.meet.slice().sort((a,b)=>b.date.localeCompare(a.date));
  return`<div class="row" style="margin:0 0 12px">${barBtns('madd','Add meeting log')}</div>`+(M.length?M.map(meetCard).join(''):'<div class="empty">No meeting logs yet. Use “Add meeting log”.</div>')}
 function meetCard(m){const o=isOpen(m.id);
  return`<article class="card ok" data-id="${m.id}"><header><button class="chev" data-a="tog" title="Expand or collapse">${o?'▾':'▸'}</button><div class="ttl">Meeting on ${fmt(m.date)}<small class="meta" style="display:block;font-weight:400">${plural(m.rows.length,'team member')}</small></div><button class="ic" data-a="medit" title="Edit meeting log">${IED}</button></header>${o?`<div style="margin-left:30px"><div class="meta"><b>Meeting log</b></div><div style="white-space:pre-wrap">${esc(m.log)}</div>${m.rows.map(r=>`<div class="trow"><span class="ttl" style="flex:1"><b>${esc(r.name)}</b> <small class="meta">${esc(r.role)}</small></span><span style="flex:2;min-width:180px;white-space:pre-wrap">${esc(r.text)||'-'}</span></div>`).join('')}</div>`:''}</article>`}
-function mform(id){const m=S.meet.find(x=>x.id==id);mst=m?JSON.parse(JSON.stringify(m)):{id:null,date:today(),log:'',rows:S.team.filter(isL1).map(x=>({name:x.name,role:x.role,text:''}))};mdraw();$('#mfrm').showModal()}
+function mform(id){const m=S.meet.find(x=>x.id==id);mst=m?JSON.parse(JSON.stringify(m)):{id:null,date:today(),log:'',rows:S.team.filter(isL1).map(x=>({name:x.name,role:x.role,text:''}))};mdraw();$('#mfrm').showModal();growAll()}
 function msync(){if(!mst||!$('#m_dt'))return;mst.date=$('#m_dt').value;mst.log=$('#m_log').value;$$('.m_c').forEach((e,i)=>{if(mst.rows[i])mst.rows[i].text=e.value})}
 function mdraw(){const ot=S.team.filter(x=>!mst.rows.some(r=>r.name==x.name));
- $('#mfrm').innerHTML=`<h2 style="margin:0 0 4px;font-size:18px">${mst.id?'Edit':'Add'} meeting log</h2><label>Meeting date</label><input type="date" id="m_dt" value="${mst.date}"><label>Meeting log</label><textarea id="m_log" style="min-height:140px">${esc(mst.log)}</textarea><h3 style="font-size:15px;margin:16px 0 0">Team members (L1 by default)</h3>`+
- (mst.rows.map((r,i)=>`<label><b>${esc(r.name)}</b> (${esc(r.role||'no role')})</label><textarea class="m_c" placeholder="Comment">${esc(r.text)}</textarea><button class="danger" data-a="mrm" data-i="${i}" style="margin-top:4px">Remove</button>`).join('')||'<p class="meta">No L1 members found. Set a member’s role to L1 in the Team tab, or add one below.</p>')+
+ $('#mfrm').innerHTML=`<h2 style="margin:0 0 4px;font-size:18px">${mst.id?'Edit':'Add'} meeting log</h2><label>Meeting date</label><input type="date" id="m_dt" value="${mst.date}"><label>Meeting log</label><textarea id="m_log" class="grow" rows="1" style="min-height:44px;overflow:hidden">${esc(mst.log)}</textarea><h3 style="font-size:15px;margin:16px 0 0">Team members (L1 by default)</h3>`+
+ (mst.rows.map((r,i)=>`<label><b>${esc(r.name)}</b> (${esc(r.role||'no role')})</label><textarea class="m_c grow" rows="1" placeholder="Comment" style="min-height:40px;overflow:hidden">${esc(r.text)}</textarea><button class="danger" data-a="mrm" data-i="${i}" style="margin-top:4px">Remove</button>`).join('')||'<p class="meta">No L1 members found. Set a member’s role to L1 in Settings, or add one below.</p>')+
  (ot.length?`<div class="row"><select id="m_add">${ot.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.role?' ('+esc(x.role)+')':''}</option>`).join('')}</select><button data-a="madd2">Add other member</button></div>`:'')+
- `<div class="row"><button class="pri" data-a="msave">Save meeting log</button><button data-a="mcancel">Cancel</button>${mst.id?'<button class="danger" data-a="mdel">Delete</button>':''}</div>`}
+ `<div class="row"><input id="m_cn" placeholder="New person name (type to add)"><input id="m_cr" placeholder="Role (optional)"><button data-a="madd3">Add person</button></div><div class="row"><button class="pri" data-a="msave">Save meeting log</button><button data-a="mcancel">Cancel</button>${mst.id?'<button class="danger" data-a="mdel">Delete</button>':''}</div>`;growAll()}
 function crItems(){const q=($('#cr_q').value||'').toLowerCase().trim(),ty=$('#cr_ty').value,mt=$('#cr_m').value,f=$('#cr_f').value,t=$('#cr_t').value,o=[];
  if(ty!='a')S.tasks.filter(x=>x.status=='closed').forEach(x=>o.push({id:x.id,no:x.no,on:x.closedOn||'',meth:x.closeMethod,txt:'Task '+x.no+(x.reqId?', Request '+x.reqId:'')+': '+x.desc,hay:[x.no,x.reqId,x.desc,x.givenBy,x.closeRemarks,x.closeMethod,x.owner].join(' ')}));
  if(ty!='t'&&!mt)S.acts.filter(x=>effS(x)=='closed').forEach(x=>o.push({id:x.id,no:x.no,on:((x.history.slice(-1)[0]||{at:''}).at||'').slice(0,10),txt:'Activity '+x.no+', '+x.member+': '+x.desc,hay:[x.no,x.member,x.desc].join(' ')}));
  return o.filter(i=>(!q||i.hay.toLowerCase().includes(q))&&(!mt||i.meth==mt)&&(!f||i.on>=f)&&(!t||i.on<=t)).sort((a,b)=>a.no-b.no)}
 function crList(){const e=$('#cr_list');if(!e)return;const L=crItems();e.innerHTML=L.map(i=>`<label class="ck"><input type="checkbox" class="cl_ck" value="${i.id}" ${crSel.has(i.id)?'checked':''}><span>${esc(i.txt.slice(0,110))}${i.on?', closed '+fmt(i.on):''}</span></label>`).join('')||'<p class="meta">No closed items match.</p>';crCount(L.length)}
 const crCount=n=>{const e=$('#cr_n');if(e)e.textContent=(n==null?$$('.cl_ck').length:n)+' shown, '+crSel.size+' selected'};
-document.addEventListener('input',e=>{if(e.target.id=='cr_q')crList()});
+const grow=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'},growAll=()=>$$('#mfrm .grow').forEach(grow);
+document.addEventListener('input',e=>{if(e.target.id=='cr_q')crList();if(e.target.classList.contains('grow'))grow(e.target)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('[data-id]');act(b.dataset.a,c?c.dataset.id:cur,b)});
 document.addEventListener('change',e=>{const i=e.target;if(i.id=='tr_sel')$('#tr_to').style.display=i.value?'none':'block';if(i.id=='ck_all'){$$('.cl_ck').forEach(c=>{c.checked=i.checked;i.checked?crSel.add(c.value):crSel.delete(c.value)});crCount()}if(i.classList.contains('cl_ck')){i.checked?crSel.add(i.value):crSel.delete(i.value);crCount()}if(['cr_ty','cr_m','cr_f','cr_t'].includes(i.id))crList();
  if(i.id=='s_open'){S.set.open=i.checked;exp={};save()}
@@ -422,85 +437,16 @@ document.addEventListener('change',e=>{const i=e.target;if(i.id=='tr_sel')$('#tr
  if(i.id=='s_me'){S.set.me=i.value;save()}
  if(i.id=='s_imp'&&i.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tasks))throw 0;S=Object.assign(S,d);save();render();toast('Backup imported')}catch(x){toast('That file is not a Task Desk backup')}};r.readAsText(i.files[0])}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#det').open)render()});
-async function startForUser(user){
-  cloudUserId=user.id;
-  setSyncStatus('Loading cloud data…');
-  try{
-    const {data,error}=await cloudClient.from('taskdesk_data').select('data').eq('user_id',cloudUserId).maybeSingle();
-    if(error)throw error;
-    if(data && data.data && Array.isArray(data.data.tasks)){
-      S=Object.assign({tasks:[],team:[],acts:[],meet:[],nt:{},set:{open:false,days:3,me:''}},data.data);
-      try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
-    }else{
-      // First sign-in for this account: retain this browser's existing local records.
-      S.tasks=S.tasks||[];S.team=S.team||[];S.acts=S.acts||[];S.meet=S.meet||[];
-    }
-    S.tasks.forEach(t=>{if(!t.no)t.no=newNo('t')});
-    S.acts.forEach(a=>{if(!a.no)a.no=newNo('a')});
-    cloudReady=true;
-    document.getElementById('auth').hidden=true;
-    document.getElementById('mainApp').hidden=false;
-    render();popup();notify();
-    if(!data) await pushCloud();
-    setSyncStatus('Connected · '+user.email);
-    if(!window.__taskdeskNotifyTimer)window.__taskdeskNotifyTimer=setInterval(notify,3e5);
-  }catch(e){
-    console.error(e);
-    cloudReady=false;
-    document.getElementById('auth_msg').textContent='Could not load cloud data: '+(e.message||'Please check your Supabase setup and internet connection.');
-    document.getElementById('auth').hidden=false;
-    document.getElementById('mainApp').hidden=true;
-    setSyncStatus('Cloud connection error',true);
-  }
-}
-function authMessage(msg,bad=false){
-  const e=document.getElementById('auth_msg');e.textContent=msg;e.style.color=bad?'#B3261E':'var(--mut)';
-}
-document.getElementById('auth_signin').addEventListener('click',async()=>{
-  if(!cloudClient){authMessage('Add your Supabase Project URL and anon key in this HTML file first.',true);return}
-  const email=document.getElementById('auth_email').value.trim(),password=document.getElementById('auth_password').value;
-  if(!email||!password){authMessage('Enter your email and password.',true);return}
-  authMessage('Signing in…');
-  const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
-  if(error){authMessage(error.message,true);return}
-  await startForUser(data.user);
-});
-document.getElementById('auth_signup').addEventListener('click',async()=>{
-  if(!cloudClient){authMessage('Add your Supabase Project URL and anon key in this HTML file first.',true);return}
-  const email=document.getElementById('auth_email').value.trim(),password=document.getElementById('auth_password').value;
-  if(!email||password.length<6){authMessage('Enter a valid email and a password with at least 6 characters.',true);return}
-  authMessage('Creating account…');
-  const {data,error}=await cloudClient.auth.signUp({email,password});
-  if(error){authMessage(error.message,true);return}
-  if(data.session && data.user) await startForUser(data.user);
-  else authMessage('Account created. Check your email to confirm, then sign in.');
-});
-document.getElementById('auth_reset').addEventListener('click',async()=>{
-  if(!cloudClient){authMessage('Configure Supabase URL and anon key first.',true);return}
-  const email=document.getElementById('auth_email').value.trim();
-  if(!email){authMessage('Enter your email address first.',true);return}
-  const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-  authMessage(error?error.message:'Password reset email requested.',!!error);
-});
-document.getElementById('auth_signout').addEventListener('click',async()=>{
-  clearTimeout(cloudTimer);
-  if(cloudReady)await pushCloud();
-  cloudReady=false;cloudUserId=null;
-  if(cloudClient)await cloudClient.auth.signOut();
-  document.getElementById('mainApp').hidden=true;
-  document.getElementById('auth').hidden=false;
-  document.getElementById('auth_password').value='';
-  authMessage('Signed out. Sign in to access your cloud-synchronised Task Desk.');
-});
-(async function initCloud(){
-  if(SUPABASE_URL.startsWith('PASTE_')||SUPABASE_ANON_KEY.startsWith('PASTE_')){
-    authMessage('Setup required: create a Supabase project, run the supplied SQL setup script, then paste your Project URL and anon/public key into this file.',true);
-    return;
-  }
-  if(!window.supabase){authMessage('Could not load the Supabase library. Check your internet connection.',true);return}
-  cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  const {data,error}=await cloudClient.auth.getSession();
-  if(error){authMessage(error.message,true);return}
-  if(data.session)await startForUser(data.session.user);
-})();
+
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);this.scrollTop=0;requestAnimationFrame(()=>{this.scrollTop=0})}}
+const SV={plus:'M12 5v14M5 12h14',chevD:'M6 9l6 6 6-6',chevR:'M9 6l6 6-6 6',dD:'M7 7l5 5 5-5M7 13l5 5 5-5',dU:'M7 11l5-5 5 5M7 17l5-5 5 5',x:'M6 6l12 12M18 6L6 18',check:'M5 12l5 5L20 7',checkC:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12l3 3 5-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',save:'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',down:'M12 4v11M7 11l5 5 5-5M5 20h14',up:'M12 16V5M7 9l5-5 5 5M5 20h14',copy:'M9 9h11v11H9zM5 15H4V4h11v1',mail:'M3 6h18v12H3zM3 7l9 6 9-6',bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',userPlus:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M19 8v6M16 11h6',swap:'M4 8h14l-4-4M20 16H6l4 4',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M3 12a9 9 0 109-9 9 9 0 00-6 2.3L3 8M3 3v5h5',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',fwd:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12h8M13 8l4 4-4 4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',bars:'M5 20V10M12 20V4M19 20v-7',sl:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4'};
+const MAP={add:'plus',aadd:'plus',madd:'plus',madd2:'plus',madd3:'userPlus',addm:'userPlus',expall:'dD',secall:'dD',colall:'dU',seccol:'dU',x:'x',fcancel:'x',acancel:'x',mcancel:'x',eclose:'x',ccancel:'x',cfno:'x',mrm:'x',fsave:'save',asavenew:'save',asave:'save',saveclose:'save',savem:'save',msave:'save',csave:'save',fdel:'trash',adel:'trash',delm:'trash',mdel:'trash',cfyes:'trash',comment:'send',acom:'send',eopen:'send',ecopy:'copy',mail:'mail',edit:'pen',medit:'pen',cedit:'pen',open:'open',transfer:'swap',followed:'checkC',close:'checkC',popx:'check',takeback:'undo',reopen:'redo',xlsx:'down',repid:'down',repclosed:'down',repmem:'down',repmeet:'down',export:'down',impb:'up',notif:'bell'},TABIC={pending:'clock',followup:'fwd',closed:'checkC',teamact:'list',meet:'cal',reports:'bars',settings:'sl'};
+let fx=0;
+function fix(){fx=0;
+ $$('button[data-a]:not([data-ic])').forEach(b=>{b.dataset.ic=1;const a=b.dataset.a;let k=MAP[a];if(a=='tab')k=TABIC[b.dataset.t];if(a=='tog')k=b.textContent.includes('▾')?'chevD':'chevR';if(!k)return;
+  const t=a=='tab'?(b.firstChild?b.firstChild.textContent:''):b.textContent.trim(),nm=(/[A-Za-z]/.test(t)?t:b.title||'').trim(),cnt=b.querySelector('b');
+  if(nm)b.title=nm;b.setAttribute('aria-label',nm||k);b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${SV[k]}"/></svg>`+(a=='tab'?`<span>${nm}</span>`:'')+(cnt?cnt.outerHTML:'');b.classList.add('sym')});
+ $$('textarea,input:not([type]),input[type=text],input[type=search]').forEach(e=>{if(!e.hasAttribute('spellcheck')&&!['f_rid','ri_v'].includes(e.id)){e.setAttribute('spellcheck','true');e.setAttribute('autocorrect','on');e.setAttribute('autocapitalize','sentences')}})}
+new MutationObserver(()=>{if(!fx){fx=1;queueMicrotask(fix)}}).observe(document.body,{childList:true,subtree:true});fix();
+S.tasks.forEach(t=>{if(!t.no)t.no=newNo('t')});S.acts.forEach(a=>{if(!a.no)a.no=newNo('a')});save();render();if(typeof claude=='undefined')popup();notify();setInterval(notify,3e5);dbInit();
 </script></body></html>
