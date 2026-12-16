@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Task Desk</title>
+<meta name="theme-color" content="#1E1B4B">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('taskdesk.theme')||'saas'}catch(e){}</script>
 <style>
 :root{--bg:#E9EEF1;--paper:#fff;--ink:#17212B;--mut:#5B6B79;--line:#CBD5DC;--acc:#0B6E8E;--accbg:#E1F1F6;--over:#B3261E;--overbg:#FBE9E7;--today:#8A5200;--todaybg:#FFEFCC;--soon:#6B5B00;--soonbg:#FFF8D6;--ok:#2F6B4F;--okbg:#E4F2EA}
 @media(prefers-color-scheme:dark){:root{--bg:#10171D;--paper:#18222B;--ink:#E7EDF1;--mut:#9AABB8;--line:#2D3B47;--acc:#5BC0DE;--accbg:#173543;--over:#FF8A80;--overbg:#3A1E1C;--today:#FFC857;--todaybg:#3A2E12;--soon:#E8D66A;--soonbg:#332F12;--ok:#7FD1A5;--okbg:#17302331}}
@@ -88,6 +90,29 @@ button.sym.ic:hover,button.sym.chev:hover{background:var(--accbg)}
 .tabs{gap:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
 .tabs button.sym,.tabs button.sym svg,.tabs button.sym span,.tabs button.sym b{flex:0 0 auto}.tabs button.sym{padding:0 10px}
 .tabs button.sym b{min-width:20px;text-align:center;line-height:20px}
+
+/* ===== Themes ===== */
+html[data-theme=saas],html:not([data-theme]){--bg:#F1F5F9;--paper:#FFFFFF;--ink:#0F172A;--mut:#64748B;--line:#E2E8F0;--acc:#4F46E5;--accbg:#EEF2FF;--nav:#1E1B4B;--onacc:#fff;--rd:#DC2626;--over:#B91C1C;--overbg:#FEE2E2;--today:#B45309;--todaybg:#FEF3C7;--soon:#854D0E;--soonbg:#FEF9C3;--ok:#047857;--okbg:#D1FAE5}
+html[data-theme=dark]{color-scheme:dark;--bg:#121417;--paper:#1C1F24;--ink:#E8EAED;--mut:#9AA0A6;--line:#2E333A;--acc:#2F7BFF;--accbg:#16233B;--nav:#0B0D10;--onacc:#fff;--rd:#FF7B72;--over:#FF7B72;--overbg:#3A1D1D;--today:#F2B84B;--todaybg:#3A2F14;--soon:#E3D56B;--soonbg:#343012;--ok:#5FD08F;--okbg:#14301F}
+html[data-theme=glass]{color-scheme:dark;--bg:#4C1D95;--paper:rgba(255,255,255,.14);--ink:#F8FAFC;--mut:#D6D3FF;--line:rgba(255,255,255,.28);--acc:#C4B5FD;--accbg:rgba(255,255,255,.2);--nav:rgba(20,8,60,.35);--onacc:#2E1065;--rd:#FFB4B4;--over:#FFC9C9;--overbg:rgba(255,80,80,.28);--today:#FFE2A8;--todaybg:rgba(255,170,40,.25);--soon:#FFF3B0;--soonbg:rgba(255,230,60,.2);--ok:#B9F6D2;--okbg:rgba(60,220,140,.22)}
+html[data-theme=fluent]{--bg:#F3F2F1;--paper:#FFFFFF;--ink:#201F1E;--mut:#605E5C;--line:#E1DFDD;--acc:#0F6CBD;--accbg:#EBF3FC;--nav:#0F6CBD;--onacc:#fff;--rd:#A4262C;--over:#A4262C;--overbg:#FDE7E9;--today:#8A5300;--todaybg:#FFF4CE;--soon:#6B5B00;--soonbg:#FFF8D6;--ok:#107C10;--okbg:#DFF6DD}
+html[data-theme=neon]{color-scheme:dark;--bg:#050B1A;--paper:#0B1630;--ink:#E6F7FF;--mut:#7FA6BF;--line:#16305A;--acc:#22D3EE;--accbg:#0C2A3F;--nav:#030712;--onacc:#031418;--rd:#FF6B8B;--over:#FF6B8B;--overbg:#3A1020;--today:#FFC857;--todaybg:#3A2E12;--soon:#E8E36B;--soonbg:#2F2E10;--ok:#2DD4BF;--okbg:#0B2F33}
+button.pri,button.sym.pri{color:var(--onacc,#fff)}
+::placeholder{color:var(--mut);opacity:.8}
+html[data-theme=glass] body{background:linear-gradient(135deg,#6D28D9 0%,#4338CA 45%,#2563EB 100%) fixed}
+html[data-theme=glass] :is(.card,.panel,.kpi,details,.empty,.rem,button.th){-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+html[data-theme=glass] dialog{background:rgba(35,20,95,.8);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+html[data-theme=glass] dialog .dh{background:rgba(35,20,95,.92)}
+html[data-theme=glass] #ft{background:#0003;color:#fff}
+html[data-theme=fluent] body{font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+html[data-theme=fluent] :is(.card,.panel,.kpi,details,dialog,.empty,input,select,textarea,button.sym,button.th){border-radius:4px}
+html[data-theme=neon] :is(.card,.panel,.kpi){box-shadow:0 0 0 1px #22d3ee22,0 0 14px #22d3ee14}
+html[data-theme=neon] button.sym.pri{box-shadow:0 0 12px #22d3ee88}
+.ths{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+button.th{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:12px;border-radius:12px;background:var(--paper);border:2px solid var(--line);color:var(--ink)}
+button.th.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+button.th small{color:var(--mut);font-size:12.5px;line-height:1.35}
+.sw{display:flex;padding-left:6px}.sw i{width:26px;height:26px;border-radius:50%;border:2px solid var(--paper);margin-left:-6px;display:block;box-shadow:0 0 0 1px #0003}
 </style></head>
 <body><main>
 <div class="top"><h1>Task Desk<small id="dt"></small></h1>
@@ -118,7 +143,7 @@ button.sym.ic:hover,button.sym.chev:hover{background:var(--accbg)}
 <dialog id="cfm"><p id="cf_m" style="margin:0 0 6px"></p><div class="row"><button class="danger" data-a="cfyes">Yes, delete</button><button data-a="cfno">Cancel</button></div></dialog>
 <dialog id="ced"><h2 style="margin:0 0 4px;font-size:18px">Edit comment</h2><textarea id="ce_t" style="min-height:110px"></textarea><div class="row"><button class="pri" data-a="csave">Save</button><button data-a="ccancel">Cancel</button></div></dialog>
 <dialog id="lgn"><h2 style="margin:0 0 4px;font-size:18px">Sign in to Task Desk</h2><label>Email</label><input id="lg_e" type="email" autocomplete="username"><label>Password</label><input id="lg_p" type="password" autocomplete="current-password"><p class="meta" id="lg_m"></p><div class="row"><button class="pri" data-a="lgin">Sign in</button><button data-a="lgnew">Create account</button><button data-a="lgreset">Reset password</button></div></dialog>
-<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.4.0 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
+<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.4.1 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -126,7 +151,7 @@ button.sym.ic:hover,button.sym.chev:hover{background:var(--accbg)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // STEP 1: paste your Firebase web-app config here (Firebase console, Project settings, Your apps, Web app).
-const FIREBASE_CONFIG={apiKey:"AIzaSyDE_m6sIN54x5PsTtEIgbviflKxaIGtlP8",authDomain:"mytaskdesk-46707.firebaseapp.com",projectId:"mytaskdesk-46707",storageBucket:"mytaskdesk-46707.firebasestorage.app",messagingSenderId:"185153274341",appId:"1:185153274341:web:151c39604792627eca2f0c"};
+const FIREBASE_CONFIG={apiKey:"PASTE_API_KEY",authDomain:"PASTE_PROJECT_ID.firebaseapp.com",projectId:"PASTE_PROJECT_ID",storageBucket:"PASTE_PROJECT_ID.appspot.com",messagingSenderId:"PASTE_SENDER_ID",appId:"PASTE_APP_ID"};
 const FB_OK=typeof firebase!='undefined'&&!/PASTE/.test(FIREBASE_CONFIG.apiKey);
 const K='taskdesk.v1';
 let S={tasks:[],team:[],acts:[],meet:[],nt:{},set:{open:false,days:3,me:''}},tab='pending',cur=null,exp={},editId=null;
@@ -214,8 +239,14 @@ if(tab!='teamact'&&tab!='meet')h+=taskKpis();
   h+=L.length?L.map(card).join(''):`<div class="empty">${tab=='pending'?'No pending tasks. Use “Add task” to create one.':tab=='followup'?'Nothing is being followed up. Transfer a task from its detail view to track it here.':'No closed tasks yet.'}</div>`}
  $('#app').innerHTML=h;crList()}
 
+const THEMES=[['saas','Modern SaaS ⭐','Indigo, white and slate. Clean, premium dashboard.',['#4F46E5','#FFFFFF','#64748B'],'#1E1B4B'],['dark','Dark Professional','Charcoal and electric blue. Sleek, technical workspace.',['#1C1F24','#2F7BFF','#9AA0A6'],'#0B0D10'],['glass','Glassmorphism','Purple and blue with frosted glass. Futuristic, translucent cards.',['#7C3AED','#2563EB','#DDD6FE'],'#4C1D95'],['fluent','Microsoft Fluent Style','Blue, white and light grey. Professional, familiar interface.',['#0F6CBD','#FFFFFF','#E1DFDD'],'#0F6CBD'],['neon','Midnight Neon','Dark navy with cyan and teal. Modern developer-style dashboard.',['#0B1630','#22D3EE','#14B8A6'],'#030712']];
+const getTh=()=>{try{return localStorage.getItem('taskdesk.theme')||'saas'}catch(e){return'saas'}};
+function setTh(t){if(!THEMES.some(x=>x[0]==t))t='saas';document.documentElement.dataset.theme=t;try{localStorage.setItem('taskdesk.theme',t)}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES.find(x=>x[0]==t)[4]}
+const thTiles=()=>{const c=getTh();return`<div class="ths">`+THEMES.map(t=>`<button class="th ${t[0]==c?'on':''}" data-a="theme" data-th="${t[0]}"><span class="sw">${t[3].map(x=>`<i style="background:${x}"></i>`).join('')}</span><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')+`</div><p class="meta">The theme is saved on this device, so your phone and laptop can use different looks.</p>`};
+setTh(getTh());
 function settings(){const s=S.set;return`<div class="row" style="margin:0 0 6px"><button data-a="secall">Expand all sections</button><button data-a="seccol">Collapse all sections</button></div>
 <details open><summary>Team members</summary><div>${teamTab()}</div></details>
+<details open><summary>Appearance</summary><div>${thTiles()}</div></details>
 <details><summary>Display</summary><div><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" style="width:auto" id="s_open" ${s.open?'checked':''}> Show task cards expanded by default</label><p class="meta">Each card also has its own ▸ arrow, and the toolbar above the cards has Expand all / Collapse all.</p></div></details>
 <details><summary>Reminders</summary><div><label>Default follow-up period when transferring (days)</label><input type="number" min="1" id="s_days" value="${s.days}"></div></details>
 <details><summary>Email signature</summary><div><label>Your name (used in generated emails)</label><input id="s_me" value="${esc(s.me)}"></div></details>
@@ -331,6 +362,7 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
   const f=a=='lgin'?AU.signInWithEmailAndPassword(e,p):a=='lgnew'?AU.createUserWithEmailAndPassword(e,p):AU.sendPasswordResetEmail(e);
   f.then(()=>{if(a=='lgreset')m.textContent='Password reset email sent.'}).catch(er=>m.textContent=er.message);break}
  case'lgout':cf('Sign out of this device?',()=>{try{localStorage.removeItem(K)}catch(e){}AU.signOut().then(()=>location.reload())});break;
+ case'theme':setTh(b.dataset.th);render();toast('Theme applied');break;
  case'popx':$('#pop').close();break;
  case'notif':if(!('Notification' in window)){toast('Notifications are not supported here');break}Notification.requestPermission().then(p=>{toast('Notifications '+p);notify();render()});break;
  case'addm':{if(!need(v('m_n'),'Enter the member name'))return;S.team.push({id:'m'+Date.now(),name:v('m_n').trim(),role:v('m_r').trim()});save();render();break}
