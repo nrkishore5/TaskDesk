@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Task Desk</title>
-<meta name="claude:search" content="Task Desk is a task and team activity tracker. Add tasks with target dates, follow up with team members, track recurring activities, keep meeting logs with member comments, and download Excel reports. Works on laptop and phone.">
 <style>
 :root{--bg:#E9EEF1;--paper:#fff;--ink:#17212B;--mut:#5B6B79;--line:#CBD5DC;--acc:#0B6E8E;--accbg:#E1F1F6;--over:#B3261E;--overbg:#FBE9E7;--today:#8A5200;--todaybg:#FFEFCC;--soon:#6B5B00;--soonbg:#FFF8D6;--ok:#2F6B4F;--okbg:#E4F2EA}
 @media(prefers-color-scheme:dark){:root{--bg:#10171D;--paper:#18222B;--ink:#E7EDF1;--mut:#9AABB8;--line:#2D3B47;--acc:#5BC0DE;--accbg:#173543;--over:#FF8A80;--overbg:#3A1E1C;--today:#FFC857;--todaybg:#3A2E12;--soon:#E8D66A;--soonbg:#332F12;--ok:#7FD1A5;--okbg:#17302331}}
@@ -118,10 +117,17 @@ button.sym.ic:hover,button.sym.chev:hover{background:var(--accbg)}
 <dialog id="mfrm"></dialog>
 <dialog id="cfm"><p id="cf_m" style="margin:0 0 6px"></p><div class="row"><button class="danger" data-a="cfyes">Yes, delete</button><button data-a="cfno">Cancel</button></div></dialog>
 <dialog id="ced"><h2 style="margin:0 0 4px;font-size:18px">Edit comment</h2><textarea id="ce_t" style="min-height:110px"></textarea><div class="row"><button class="pri" data-a="csave">Save</button><button data-a="ccancel">Cancel</button></div></dialog>
-<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.3.2 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
+<dialog id="lgn"><h2 style="margin:0 0 4px;font-size:18px">Sign in to Task Desk</h2><label>Email</label><input id="lg_e" type="email" autocomplete="username"><label>Password</label><input id="lg_p" type="password" autocomplete="current-password"><p class="meta" id="lg_m"></p><div class="row"><button class="pri" data-a="lgin">Sign in</button><button data-a="lgnew">Create account</button><button data-a="lgreset">Reset password</button></div></dialog>
+<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.4.0 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
 <div id="toast"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+// STEP 1: paste your Firebase web-app config here (Firebase console, Project settings, Your apps, Web app).
+const FIREBASE_CONFIG={apiKey:"AIzaSyDE_m6sIN54x5PsTtEIgbviflKxaIGtlP8",authDomain:"mytaskdesk-46707.firebaseapp.com",projectId:"mytaskdesk-46707",storageBucket:"mytaskdesk-46707.firebasestorage.app",messagingSenderId:"185153274341",appId:"1:185153274341:web:151c39604792627eca2f0c"};
+const FB_OK=typeof firebase!='undefined'&&!/PASTE/.test(FIREBASE_CONFIG.apiKey);
 const K='taskdesk.v1';
 let S={tasks:[],team:[],acts:[],meet:[],nt:{},set:{open:false,days:3,me:''}},tab='pending',cur=null,exp={},editId=null;
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -144,14 +150,20 @@ function reconcile(){if(busy||!DB)return;
   if(!COLS.some(c=>remote[c].length)&&COLS.some(c=>S[c].length)){busy=true;sst('Uploading…');push();return}
   COLS.forEach(adopt);sst('Synced');render();popup();return}
  let ch=0;COLS.forEach(c=>{if(differs(c)){adopt(c);ch=1}});if(ch)safeRender()}
-async function dbInit(){try{DB=await claude.use('db')}catch(e){DB=null}
- if(!DB){sst('This device only');popup();return}
- sst('Connecting…');
+let AU=null,subbed=false;
+function dbInit(){if(!FB_OK){sst('Firebase not set up: this device only');return}
+ firebase.initializeApp(FIREBASE_CONFIG);AU=firebase.auth();const fs=firebase.firestore(),o={includeMetadataChanges:true};
+ $('#lgn').addEventListener('cancel',e=>e.preventDefault());
+ AU.onAuthStateChanged(u=>{if(!u){sst('Signed out');$('#lgn').showModal();return}
+  if($('#lgn').open)$('#lgn').close();if(subbed)return;subbed=true;
+  const base='users/'+u.uid+'/';
+  DB={doc:p=>{const r=fs.doc(base+p);return{set:d=>r.set(d),delete:()=>r.delete(),onSnapshot:(n,e)=>r.onSnapshot(o,n,e)}},collection:c=>{const r=fs.collection(base+c);return{onSnapshot:(n,e)=>r.onSnapshot(o,n,e)}}};
+  subscribe()})}
+function subscribe(){sst('Connecting…');
  COLS.forEach(c=>DB.collection(c).onSnapshot(sn=>{if(sn.metadata.fromCache||sn.metadata.hasPendingWrites)return;remote[c]=sn.docs.map(d=>d.data());seen[c]=1;reconcile()},()=>sst('Sync error')));
  DB.doc('meta/state').onSnapshot(sn=>{if(sn.metadata.fromCache||sn.metadata.hasPendingWrites||!sn.exists||busy)return;const d=sn.data();S.set=Object.assign(S.set,d.set||{});S.seq=S.seq||{t:500000,a:600000};Object.keys(d.seq||{}).forEach(k=>S.seq[k]=Math.max(S.seq[k]||0,d.seq[k]))});
  setTimeout(()=>{if(!ready)sst('Not synced yet')},10000)}
-async function dlSave(blob,name){try{const d=await claude.use('downloads');if(d){await d.save({filename:name,data:blob});toast('Saved '+name);return}}catch(e){if(e&&e.code=='declined')return;if(e&&e.message){toast(e.message);return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+async function dlSave(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved '+name)}
 let cfn=null;const cf=(m,fn)=>{cfn=fn;document.getElementById('cf_m').textContent=m;document.getElementById('cfm').showModal()};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -208,7 +220,8 @@ function settings(){const s=S.set;return`<div class="row" style="margin:0 0 6px"
 <details><summary>Reminders</summary><div><label>Default follow-up period when transferring (days)</label><input type="number" min="1" id="s_days" value="${s.days}"></div></details>
 <details><summary>Email signature</summary><div><label>Your name (used in generated emails)</label><input id="s_me" value="${esc(s.me)}"></div></details>
 <details><summary>Notifications</summary><div><p class="meta">Status: ${'Notification' in window?Notification.permission:'not supported'}. Overdue, due-today and follow-up alerts also pop up when you open the app.</p><div class="row"><button data-a="notif">Enable notifications</button></div></div></details>
-<details><summary>Backup</summary><div><p class="meta">Your data syncs to the cloud when this page is opened from its claude.ai link, so laptop and phone stay the same. Export a backup now and then; importing a backup replaces the synced data.</p><div class="row"><button data-a="export">Export backup</button><button data-a="impb">Import backup</button><input type="file" id="s_imp" accept=".json" hidden></div></div></details>
+<details><summary>Account</summary><div><p class="meta">${AU&&AU.currentUser?'Signed in as '+esc(AU.currentUser.email):'Not signed in. Data stays on this device.'}</p><div class="row"><button data-a="lgout">Sign out</button></div></div></details>
+<details><summary>Backup</summary><div><p class="meta">Your data syncs through Firebase while you are signed in, so laptop and phone stay the same. Export a backup now and then; importing a backup replaces the synced data.</p><div class="row"><button data-a="export">Export backup</button><button data-a="impb">Import backup</button><input type="file" id="s_imp" accept=".json" hidden></div></div></details>
 <details><summary>Open automatically when the laptop starts</summary><div><p><b>Windows:</b> save TaskDesk.html in a permanent folder, right-click it, choose Create shortcut, press Win+R, type <code>shell:startup</code>, press Enter, and move the shortcut into that folder.</p><p><b>Mac:</b> System Settings, General, Login Items, add TaskDesk.html.</p><p class="meta">Always open the same file in the same browser, or your saved tasks will appear empty.</p></div></details>`}
 
 function form(id){editId=id||null;const t=S.tasks.find(x=>x.id===id)||{};
@@ -314,6 +327,10 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
  case'cfyes':{$('#cfm').close();const fn=cfn;cfn=null;if(fn)fn();break}
  case'cfno':$('#cfm').close();break;
  case'impb':$('#s_imp').click();break;
+ case'lgin':case'lgnew':case'lgreset':{const e=v('lg_e').trim(),p=v('lg_p'),m=$('#lg_m');m.textContent='';if(!need(e,'Enter your email'))return;
+  const f=a=='lgin'?AU.signInWithEmailAndPassword(e,p):a=='lgnew'?AU.createUserWithEmailAndPassword(e,p):AU.sendPasswordResetEmail(e);
+  f.then(()=>{if(a=='lgreset')m.textContent='Password reset email sent.'}).catch(er=>m.textContent=er.message);break}
+ case'lgout':cf('Sign out of this device?',()=>{try{localStorage.removeItem(K)}catch(e){}AU.signOut().then(()=>location.reload())});break;
  case'popx':$('#pop').close();break;
  case'notif':if(!('Notification' in window)){toast('Notifications are not supported here');break}Notification.requestPermission().then(p=>{toast('Notifications '+p);notify();render()});break;
  case'addm':{if(!need(v('m_n'),'Enter the member name'))return;S.team.push({id:'m'+Date.now(),name:v('m_n').trim(),role:v('m_r').trim()});save();render();break}
@@ -377,7 +394,7 @@ function reportsTab0(){const T=S.tasks,td=today(),k=(n,l,c)=>`<div class="kpi ${
  return`<div class="panel"><h3>Excel report</h3><p class="meta">Sheets: Dashboard, All tasks, Task history (task-wise), Weekly, Monthly, Team and Team activities.</p><label>Period</label><select id="r_range"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><div class="row"><button class="pri" data-a="xlsx">Download Excel report</button></div></div>`}
 function items(){const td=today(),o=[];S.tasks.forEach(t=>{if(t.status=='pending'){const n=dd(t.target,td);if(n<=0)o.push([t,n<0?'o':'t',(t.reopened?'Reopened task. ':'')+(n<0?'Overdue by '+plural(-n,'day'):'Due today')+': '+t.desc])}
  else if(t.status=='followup'&&t.nextFollow<=td)o.push([t,'f','Follow up with '+t.transferTo+': '+t.desc])});S.acts.forEach(a=>{const e=effS(a);if(e!='closed'&&e!='done'&&a.due<=td)o.push([a,'a',a.member+' activity '+(a.due<td?'overdue':'due today')+': '+a.desc])});return o}
-function popup(){const L=items();if(!L.length)return;$('#pop_l').innerHTML=L.map(x=>`<li>${esc(x[2])}</li>`).join('');$('#pop').showModal()}
+function popup(){const L=items();if(!L.length||$('#pop').open)return;$('#pop_l').innerHTML=L.map(x=>`<li>${esc(x[2])}</li>`).join('');$('#pop').showModal()}
 function notify(){if(!('Notification' in window)||Notification.permission!='granted')return;const td=today();S.nt=S.nt||{};Object.keys(S.nt).forEach(k=>{if(!k.endsWith(td))delete S.nt[k]});
  items().forEach(([t,k,m])=>{const key=t.id+k+td;if(S.nt[key])return;S.nt[key]=1;try{new Notification('Task Desk',{body:m})}catch(e){}});save()}
 function crc(b){let c,t=crc.t;if(!t){t=crc.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}}c=-1;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0}
@@ -439,8 +456,8 @@ document.addEventListener('change',e=>{const i=e.target;if(i.id=='tr_sel')$('#tr
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#det').open)render()});
 
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);this.scrollTop=0;requestAnimationFrame(()=>{this.scrollTop=0})}}
-const SV={plus:'M12 5v14M5 12h14',chevD:'M6 9l6 6 6-6',chevR:'M9 6l6 6-6 6',dD:'M7 7l5 5 5-5M7 13l5 5 5-5',dU:'M7 11l5-5 5 5M7 17l5-5 5 5',x:'M6 6l12 12M18 6L6 18',check:'M5 12l5 5L20 7',checkC:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12l3 3 5-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',save:'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',down:'M12 4v11M7 11l5 5 5-5M5 20h14',up:'M12 16V5M7 9l5-5 5 5M5 20h14',copy:'M9 9h11v11H9zM5 15H4V4h11v1',mail:'M3 6h18v12H3zM3 7l9 6 9-6',bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',userPlus:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M19 8v6M16 11h6',swap:'M4 8h14l-4-4M20 16H6l4 4',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M3 12a9 9 0 109-9 9 9 0 00-6 2.3L3 8M3 3v5h5',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',fwd:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12h8M13 8l4 4-4 4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',bars:'M5 20V10M12 20V4M19 20v-7',sl:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4'};
-const MAP={add:'plus',aadd:'plus',madd:'plus',madd2:'plus',madd3:'userPlus',addm:'userPlus',expall:'dD',secall:'dD',colall:'dU',seccol:'dU',x:'x',fcancel:'x',acancel:'x',mcancel:'x',eclose:'x',ccancel:'x',cfno:'x',mrm:'x',fsave:'save',asavenew:'save',asave:'save',saveclose:'save',savem:'save',msave:'save',csave:'save',fdel:'trash',adel:'trash',delm:'trash',mdel:'trash',cfyes:'trash',comment:'send',acom:'send',eopen:'send',ecopy:'copy',mail:'mail',edit:'pen',medit:'pen',cedit:'pen',open:'open',transfer:'swap',followed:'checkC',close:'checkC',popx:'check',takeback:'undo',reopen:'redo',xlsx:'down',repid:'down',repclosed:'down',repmem:'down',repmeet:'down',export:'down',impb:'up',notif:'bell'},TABIC={pending:'clock',followup:'fwd',closed:'checkC',teamact:'list',meet:'cal',reports:'bars',settings:'sl'};
+const SV={plus:'M12 5v14M5 12h14',chevD:'M6 9l6 6 6-6',chevR:'M9 6l6 6-6 6',dD:'M7 7l5 5 5-5M7 13l5 5 5-5',dU:'M7 11l5-5 5 5M7 17l5-5 5 5',x:'M6 6l12 12M18 6L6 18',check:'M5 12l5 5L20 7',checkC:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12l3 3 5-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',save:'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',down:'M12 4v11M7 11l5 5 5-5M5 20h14',up:'M12 16V5M7 9l5-5 5 5M5 20h14',copy:'M9 9h11v11H9zM5 15H4V4h11v1',mail:'M3 6h18v12H3zM3 7l9 6 9-6',bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',userPlus:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M19 8v6M16 11h6',swap:'M4 8h14l-4-4M20 16H6l4 4',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M3 12a9 9 0 109-9 9 9 0 00-6 2.3L3 8M3 3v5h5',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',fwd:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12h8M13 8l4 4-4 4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',bars:'M5 20V10M12 20V4M19 20v-7',login:'M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3',logout:'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',key:'M15 7a4 4 0 11-3.5 5.9L4 20v-3h3v-3h3l1.9-1.9A4 4 0 0115 7z',sl:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4'};
+const MAP={add:'plus',aadd:'plus',madd:'plus',madd2:'plus',madd3:'userPlus',addm:'userPlus',expall:'dD',secall:'dD',colall:'dU',seccol:'dU',x:'x',fcancel:'x',acancel:'x',mcancel:'x',eclose:'x',ccancel:'x',cfno:'x',mrm:'x',fsave:'save',asavenew:'save',asave:'save',saveclose:'save',savem:'save',msave:'save',csave:'save',fdel:'trash',adel:'trash',delm:'trash',mdel:'trash',cfyes:'trash',comment:'send',acom:'send',eopen:'send',ecopy:'copy',mail:'mail',edit:'pen',medit:'pen',cedit:'pen',open:'open',transfer:'swap',followed:'checkC',close:'checkC',popx:'check',takeback:'undo',reopen:'redo',xlsx:'down',repid:'down',repclosed:'down',repmem:'down',repmeet:'down',export:'down',impb:'up',lgin:'login',lgnew:'userPlus',lgreset:'key',lgout:'logout',notif:'bell'},TABIC={pending:'clock',followup:'fwd',closed:'checkC',teamact:'list',meet:'cal',reports:'bars',settings:'sl'};
 let fx=0;
 function fix(){fx=0;
  $$('button[data-a]:not([data-ic])').forEach(b=>{b.dataset.ic=1;const a=b.dataset.a;let k=MAP[a];if(a=='tab')k=TABIC[b.dataset.t];if(a=='tog')k=b.textContent.includes('▾')?'chevD':'chevR';if(!k)return;
@@ -448,5 +465,5 @@ function fix(){fx=0;
   if(nm)b.title=nm;b.setAttribute('aria-label',nm||k);b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${SV[k]}"/></svg>`+(a=='tab'?`<span>${nm}</span>`:'')+(cnt?cnt.outerHTML:'');b.classList.add('sym')});
  $$('textarea,input:not([type]),input[type=text],input[type=search]').forEach(e=>{if(!e.hasAttribute('spellcheck')&&!['f_rid','ri_v'].includes(e.id)){e.setAttribute('spellcheck','true');e.setAttribute('autocorrect','on');e.setAttribute('autocapitalize','sentences')}})}
 new MutationObserver(()=>{if(!fx){fx=1;queueMicrotask(fix)}}).observe(document.body,{childList:true,subtree:true});fix();
-S.tasks.forEach(t=>{if(!t.no)t.no=newNo('t')});S.acts.forEach(a=>{if(!a.no)a.no=newNo('a')});save();render();if(typeof claude=='undefined')popup();notify();setInterval(notify,3e5);dbInit();
+S.tasks.forEach(t=>{if(!t.no)t.no=newNo('t')});S.acts.forEach(a=>{if(!a.no)a.no=newNo('a')});save();render();if(!FB_OK)popup();notify();setInterval(notify,3e5);dbInit();
 </script></body></html>
