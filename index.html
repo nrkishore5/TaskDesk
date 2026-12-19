@@ -150,7 +150,7 @@ body.pub main,body.pub #ft,body.pub .bellb{display:none!important}#pub{display:n
 <div id="app"></div></main>
 
 <dialog id="frm"><h2 id="ftitle" style="margin:0 0 4px;font-size:18px">Add task</h2>
-<label>Task description</label><textarea id="f_desc"></textarea>
+<label>Task description</label><textarea id="f_desc"></textarea><label>Observation (request details, optional)</label><textarea id="f_obs" class="grow" rows="2" style="min-height:60px;overflow:hidden"></textarea>
 <div class="row"><div><label>Request ID</label><input id="f_rid"></div><div><label>Request date</label><input type="date" id="f_rdt"></div></div>
 <div class="row"><div><label>Created date</label><input type="date" id="f_cre"></div><div><label>Target to close</label><input type="date" id="f_tgt"></div></div>
 <div class="row"><div><label>Task given by</label><input id="f_by"></div><div><label>Report to, after closing</label><input id="f_rep"></div></div>
@@ -190,7 +190,7 @@ body.pub main,body.pub #ft,body.pub .bellb{display:none!important}#pub{display:n
 <label>Target to close</label><input type="date" id="rq_t">
 <label>Your remarks (sent to the requester in the email)</label><textarea id="rq_m" class="grow" rows="2" style="min-height:60px"></textarea>
 <div class="row"><button class="pri" data-a="rqok">Approve and add task</button><button class="danger" data-a="rqno">Reject</button><button class="danger" data-a="rqdelx">Delete</button><button data-a="rqx">Close</button></div></dialog>
-<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.5.1 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
+<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.5.2 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -270,7 +270,7 @@ function card(t){const o=isOpen(t.id);let cls,chip,body;
   body=`<div><span>Closed by</span>${esc(t.closeMethod)}</div><div><span>Report to</span>${esc(t.reportTo)}</div><div style="grid-column:1/-1"><span>Closure remarks</span>${esc(t.closeRemarks)}</div>`}
  return`<article class="card ${cls}${t.reopened?' reo-c':''}" data-id="${t.id}"><header><button class="chev" data-a="tog" title="Expand or collapse">${o?'▾':'▸'}</button><div class="ttl">${esc(t.desc)}<small class="meta" style="display:block;font-weight:400">Task ${t.no}${t.reqId?', Request '+esc(t.reqId):''}</small></div>${t.reopened?'<span class="reo">Reopened Task</span>':''}<span class="chip ${cls||'ok'}">${chip}</span><button class="ic" data-a="open" title="Open">${IOP}</button></header>${o?`<div class="grid">${body}</div>`:''}</article>`}
 
-function render(){
+function render(){fixTitles();
  $('#tm').innerHTML=S.team.map(m=>`<option value="${esc(m.name)}">`).join('');$('#dt').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const T=S.tasks,td=today(),by=s=>T.filter(t=>t.status==s);
  const fu=by('followup').filter(t=>t.nextFollow<=td),od=by('pending').filter(t=>t.target<td);
@@ -306,7 +306,7 @@ function settings(){const s=S.set;return`<div class="row" style="margin:0 0 6px"
 function form(id){editId=id||null;const t=S.tasks.find(x=>x.id===id)||{};
  $('#ftitle').textContent=id?'Edit task':'Add task';$('#f_del').style.display=id?'':'none';
  $('#f_desc').value=t.desc||'';$('#f_cre').value=t.created||today();$('#f_tgt').value=t.target||addD(today(),3);
- $('#f_by').value=t.givenBy||'';$('#f_rep').value=t.reportTo||'';$('#f_mail').value=t.reportMail||'';$('#f_rid').value=t.reqId||'';$('#f_rdt').value=t.reqDate||'';$('#f_ownw').style.display=id?'none':'';$('#f_own').innerHTML='<option value="">Me (keep in Pending)</option>'+S.team.map(m=>`<option>${esc(m.name)}</option>`).join('');$('#frm').showModal()}
+ $('#f_by').value=t.givenBy||'';$('#f_rep').value=t.reportTo||'';$('#f_mail').value=t.reportMail||'';$('#f_obs').value=t.obs||'';$('#f_rid').value=t.reqId||'';$('#f_rdt').value=t.reqDate||'';$('#f_ownw').style.display=id?'none':'';$('#f_own').innerHTML='<option value="">Me (keep in Pending)</option>'+S.team.map(m=>`<option>${esc(m.name)}</option>`).join('');$('#frm').showModal()}
 
 function detail(id){cur=id;const t=S.tasks.find(x=>x.id===id);if(!t)return;let p='';
  const cm=(t.comments||[]);
@@ -315,7 +315,7 @@ function detail(id){cur=id;const t=S.tasks.find(x=>x.id===id);if(!t)return;let p
  else p=closeP(t,true)+`<details><summary>Reopen task</summary><div><label>Reason for reopening</label><input id="ro_r"><label>New target date</label><input type="date" id="ro_t" value="${addD(today(),3)}"><div class="row"><button class="pri" data-a="reopen">Reopen to Pending</button></div></div></details>`;
  $('#det').innerHTML=`<div data-id="${t.id}"><div class="dh"><h2>${esc(t.desc)} ${t.reopened?'<span class="reo">Reopened Task</span>':''}</h2><button class="ic" data-a="mail" title="Generate professional email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button><button class="ic" data-a="edit" title="Edit details">${IED}</button><button class="ic" data-a="x" title="Close window">✕</button></div>
 <p class="meta">Task ID <b>${t.no}</b>. Request ID <b>${esc(t.reqId||'-')}</b> dated ${fmt(t.reqDate)}. Status: <b>${t.status}</b>. Given by ${esc(t.givenBy)} on ${fmt(t.created)}. Target ${fmt(t.target)}. Report to ${esc(t.reportTo)}.</p>
-<details open><summary>Comments (${cm.length})</summary><div><ul class="log" style="padding:0">${cm.map((c,i)=>[c,i]).reverse().map(([c,i])=>cli(c,i,'t')).join('')||'<li class="meta">No comments yet.</li>'}</ul><textarea id="c_new" placeholder="Add a comment"></textarea><div class="row"><button class="pri" data-a="comment">Add comment</button></div></div></details>
+${t.obs?`<details open><summary>Observation</summary><div style="white-space:pre-wrap">${esc(t.obs)}</div></details>`:''}<details open><summary>Comments (${cm.length})</summary><div><ul class="log" style="padding:0">${cm.map((c,i)=>[c,i]).reverse().map(([c,i])=>cli(c,i,'t')).join('')||'<li class="meta">No comments yet.</li>'}</ul><textarea id="c_new" placeholder="Add a comment"></textarea><div class="row"><button class="pri" data-a="comment">Add comment</button></div></div></details>
 <details><summary>History (${t.history.length})</summary><ul class="log">${t.history.slice().reverse().map(c=>`<li>${esc(c.text)}<em>${stamp(c.at)}</em></li>`).join('')}</ul></details>${p}</div>`;
  if(!$('#det').open)$('#det').showModal()}
 
@@ -347,7 +347,7 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
  case'edit':form(cur);break;
  case'fcancel':$('#frm').close();break;
  case'fsave':{if(!need(v('f_desc'),'Enter the task description')||!need(v('f_tgt'),'Enter the target date'))return;
-  const d={desc:v('f_desc').trim(),created:v('f_cre')||today(),target:v('f_tgt'),givenBy:v('f_by').trim(),reportTo:v('f_rep').trim(),reportMail:v('f_mail').trim(),reqId:v('f_rid').trim(),reqDate:v('f_rdt')};
+  const d={desc:v('f_desc').trim(),created:v('f_cre')||today(),target:v('f_tgt'),givenBy:v('f_by').trim(),reportTo:v('f_rep').trim(),reportMail:v('f_mail').trim(),reqId:v('f_rid').trim(),reqDate:v('f_rdt'),obs:v('f_obs').trim()};
   if(editId){const x=S.tasks.find(q=>q.id===editId);Object.assign(x,d);log(x,'Task details edited')}
   else{const n=Object.assign({id:'t'+Date.now(),no:newNo('t'),status:'pending',comments:[],history:[]},d);log(n,'Task created','new');const o=v('f_own');if(o){Object.assign(n,{status:'followup',owner:o,transferTo:o,followDays:S.set.days,nextFollow:addD(today(),S.set.days)});log(n,'Assigned to '+o)}S.tasks.push(n);tab=o?'followup':'pending'}
   save();$('#frm').close();render();if($('#det').open&&editId)detail(editId);toast('Task saved');break}
@@ -504,7 +504,7 @@ const newNo=k=>{S.seq=S.seq||{t:500000,a:600000};S.seq.n=S.seq.n||700000;return 
 const tst=t=>t.status=='pending'?(t.reopened?'Pending (Reopened)':'Pending'):t.status=='followup'?'Followup':'Closed';
 function taskSheets(L){const h=[['Task ID','Request ID','Task','Date and time','Event']],c=[['Task ID','Request ID','Task','Date and time','Comment']];
  L.forEach(t=>{t.history.forEach(x=>h.push([t.no,t.reqId||'',t.desc,stamp(x.at),x.text]));(t.comments||[]).forEach(x=>c.push([t.no,t.reqId||'',t.desc,stamp(x.at),x.text]))});
- return[['Tasks',[['Task ID','Request ID','Request date','Task','Given by','Created','Target','Status','Owner','Report to','Closed on','Closed by','Closure remarks','Comments']].concat(L.map(t=>[t.no,t.reqId||'',fmt(t.reqDate),t.desc,t.givenBy,fmt(t.created),fmt(t.target),tst(t),t.owner||'Me',t.reportTo,fmt(t.closedOn),t.closeMethod||'',t.closeRemarks||'',(t.comments||[]).map(x=>x.text).join(' | ')]))],['Task history',h],['Task comments',c]]}
+ return[['Tasks',[['Task ID','Request ID','Request date','Task','Given by','Created','Target','Status','Owner','Report to','Closed on','Closed by','Closure remarks','Comments','Observation']].concat(L.map(t=>[t.no,t.reqId||'',fmt(t.reqDate),t.desc,t.givenBy,fmt(t.created),fmt(t.target),tst(t),t.owner||'Me',t.reportTo,fmt(t.closedOn),t.closeMethod||'',t.closeRemarks||'',(t.comments||[]).map(x=>x.text).join(' | '),t.obs||'']))],['Task history',h],['Task comments',c]]}
 function actSheets(L){const h=[['Activity ID','Team member','Activity','Date and time','Event']],c=[['Activity ID','Team member','Activity','Date and time','Status','Comment']];
  L.forEach(a=>{a.history.forEach(x=>h.push([a.no,a.member,a.desc,stamp(x.at),x.text]));a.comments.forEach(x=>c.push([a.no,a.member,a.desc,stamp(x.at),CS[x.s],x.text]))});
  return[['Activities',[['Activity ID','Team member','Activity','Repeat','Start','Pending from','Due','Status','Pending days']].concat(L.map(a=>[a.no,a.member,a.desc,freqL(a.freq),fmt(a.start),fmt(a.pendFrom),fmt(a.due),ST[effS(a)],pendDays(a)]))],['Activity history',h],['Activity comments',c]]}
@@ -613,24 +613,26 @@ function crItems(){const q=($('#cr_q').value||'').toLowerCase().trim(),ty=$('#cr
  return o.filter(i=>(!q||i.hay.toLowerCase().includes(q))&&(!mt||i.meth==mt)&&(!f||i.on>=f)&&(!t||i.on<=t)).sort((a,b)=>a.no-b.no)}
 let rqId=null;
 const reqLink=()=>AU&&AU.currentUser?location.origin+location.pathname+'?req='+AU.currentUser.uid:'';
-function reqCard(q){const o=isOpen(q.id),nw=q.status=='new',c=nw?'today':q.status=='approved'?'ok':'nc',l=nw?'New':q.status=='approved'?'Approved, Task '+q.taskNo:'Rejected';
- return`<article class="card ${nw?'today':q.status=='approved'?'ok':''}" data-id="${q.id}"><header><button class="chev" data-a="tog" title="Expand or collapse">${o?'▾':'▸'}</button><div class="ttl">${esc(q.title||q.name)}<small class="meta" style="display:block;font-weight:400">${q.title?esc(q.name)+', ':''}${esc(q.ref)}, ${fmt(String(q.at).slice(0,10))}${q.prio&&q.prio!='Normal'?', '+esc(q.prio):''}</small></div><span class="chip ${c}">${l}</span>${nw?'<button class="pri" data-a="rqopen">Review</button>':'<button data-a="rqmail">Email</button>'}<button class="ic danger" data-a="rqdel" title="Delete request">✕</button></header>${o?`<div style="margin-left:30px"><div style="white-space:pre-wrap">${esc(q.desc)}</div><p class="meta">${esc(q.email)}${q.phone?', '+esc(q.phone):''}${q.needBy?', needed by '+fmt(q.needBy):''}</p>${q.remarks?`<div class="meta"><b>Your remarks</b></div><div style="white-space:pre-wrap">${esc(q.remarks)}</div>`:''}${q.mailed?`<p class="meta">Email sent ${fmt(q.mailed.slice(0,10))}</p>`:''}</div>`:''}</article>`}
+function rqParts(q){if(q.title)return{t:q.title,d:q.desc};const m=/^Title: ([^\n]*)\n+([\s\S]*)$/.exec(q.desc||'');return m?{t:m[1].trim(),d:m[2].trim()}:{t:'',d:q.desc||''}}
+function fixTitles(){let ch=0;S.tasks.forEach(t=>{const m=/^Title: ([^\n]*)\n+([\s\S]*)$/.exec(t.desc||'');if(m&&!t.obs){t.desc=m[1].trim();t.obs=m[2].trim();ch=1}});if(ch)save()}
+function reqCard(q){const P=rqParts(q),o=isOpen(q.id),nw=q.status=='new',c=nw?'today':q.status=='approved'?'ok':'nc',l=nw?'New':q.status=='approved'?'Approved, Task '+q.taskNo:'Rejected';
+ return`<article class="card ${nw?'today':q.status=='approved'?'ok':''}" data-id="${q.id}"><header><button class="chev" data-a="tog" title="Expand or collapse">${o?'▾':'▸'}</button><div class="ttl">${esc(P.t||q.name)}<small class="meta" style="display:block;font-weight:400">${P.t?esc(q.name)+', ':''}${esc(q.ref)}, ${fmt(String(q.at).slice(0,10))}${q.prio&&q.prio!='Normal'?', '+esc(q.prio):''}</small></div><span class="chip ${c}">${l}</span>${nw?'<button class="pri" data-a="rqopen">Review</button>':'<button data-a="rqmail">Email</button>'}<button class="ic danger" data-a="rqdel" title="Delete request">✕</button></header>${o?`<div style="margin-left:30px"><div style="white-space:pre-wrap">${esc(P.d)}</div><p class="meta">${esc(q.email)}${q.phone?', '+esc(q.phone):''}${q.needBy?', needed by '+fmt(q.needBy):''}</p>${q.remarks?`<div class="meta"><b>Your remarks</b></div><div style="white-space:pre-wrap">${esc(q.remarks)}</div>`:''}${q.mailed?`<p class="meta">Email sent ${fmt(q.mailed.slice(0,10))}</p>`:''}</div>`:''}</article>`}
 function reqTab(){const lk=reqLink(),j=S.set.ejs||{},L=S.requests.slice().sort((a,b)=>(a.status=='new'?0:1)-(b.status=='new'?0:1)||String(b.at).localeCompare(String(a.at)));
  return`<details class="panel" ${lk?'':'open'}><summary>Request link and email settings</summary><div>${lk?`<label>Open link for outsiders (no login needed)</label><div class="row"><input id="rq_lk" readonly value="${esc(lk)}"><button data-a="rqcopy">Copy link</button></div>${location.protocol=='file:'?'<p class="meta" style="color:var(--over)">This file is opened from your computer. Host it online (for example Firebase Hosting) first, otherwise outsiders cannot open the link.</p>':''}`:'<p class="meta">Sign in with Firebase and host this file online to get your request link.</p>'}<label>Automatic confirmation email (EmailJS, optional)</label><div class="row"><input id="ej_s" placeholder="Service ID" value="${esc(j.svc||'')}"><input id="ej_t" placeholder="Template ID" value="${esc(j.tpl||'')}"><input id="ej_k" placeholder="Public key" value="${esc(j.key||'')}"></div><p class="meta">Without these, approving opens an email draft for you to send.</p></div></details>
 <div class="row" style="margin:0 0 12px"><input type="search" id="gq" class="gqw" placeholder="Search requests" value="${esc(Q)}" spellcheck="true"></div>`+(L.length?L.map(reqCard).join(''):'<div class="empty">No task requests yet. Share your link so people can post requests.</div>')}
-function rqOpen(id){rqId=id;const q=S.requests.find(x=>x.id===id);if(!q)return;
- $('#rq_info').innerHTML=`<p class="meta"><b>${esc(q.name)}</b>, ${esc(q.email)}${q.phone?', '+esc(q.phone):''}<br>Reference ${esc(q.ref)}, submitted ${fmt(String(q.at).slice(0,10))}. Priority ${esc(q.prio||'Normal')}${q.needBy?', needed by '+fmt(q.needBy):''}</p>`+(q.title?`<p style="white-space:pre-wrap"><b>Details:</b> ${esc(q.desc)}</p>`:'');
- $('#rq_d').value=q.title||q.desc;$('#rq_t').value=q.needBy&&q.needBy>=today()?q.needBy:addD(today(),S.set.days||3);$('#rq_m').value='';$('#rqd').showModal();growAll()}
+function rqOpen(id){rqId=id;const q=S.requests.find(x=>x.id===id);if(!q)return;const P=rqParts(q);
+ $('#rq_info').innerHTML=`<p class="meta"><b>${esc(q.name)}</b>, ${esc(q.email)}${q.phone?', '+esc(q.phone):''}<br>Reference ${esc(q.ref)}, submitted ${fmt(String(q.at).slice(0,10))}. Priority ${esc(q.prio||'Normal')}${q.needBy?', needed by '+fmt(q.needBy):''}</p>`+(P.t?`<p style="white-space:pre-wrap"><b>Observation:</b> ${esc(P.d)}</p>`:'');
+ $('#rq_d').value=P.t||P.d;$('#rq_t').value=q.needBy&&q.needBy>=today()?q.needBy:addD(today(),S.set.days||3);$('#rq_m').value='';$('#rqd').showModal();growAll()}
 function rqDecide(ok){const q=S.requests.find(x=>x.id===rqId);if(!q)return;const rm=$('#rq_m').value.trim(),ds=$('#rq_d').value.trim(),tg=$('#rq_t').value;
  if(!need(ds,'Description cannot be empty'))return;if(ok&&!need(tg,'Choose the target date'))return;if(!ok&&!need(rm,'Add a remark for the requester'))return;
- if(ok){const t={id:'t'+Date.now(),no:newNo('t'),status:'pending',comments:[],history:[],desc:ds,created:today(),target:tg,givenBy:q.name,reportTo:q.name,reportMail:q.email,reqId:q.ref,reqDate:String(q.at).slice(0,10)};
+ if(ok){const t={id:'t'+Date.now(),no:newNo('t'),status:'pending',comments:[],history:[],desc:ds,obs:(rqParts(q).t?rqParts(q).d:''),created:today(),target:tg,givenBy:q.name,reportTo:q.name,reportMail:q.email,reqId:q.ref,reqDate:String(q.at).slice(0,10)};
   log(t,'Task created','new');log(t,'Approved from request '+q.ref+(rm?'. Remarks: '+rm:''));
-  t.comments.push({at:new Date().toISOString(),text:`Requested by ${q.name} (${q.email}${q.phone?', '+q.phone:''}). Priority: ${q.prio||'Normal'}${q.needBy?', needed by '+fmt(q.needBy):''}.${q.title?' Details: '+q.desc:''}`});
+  t.comments.push({at:new Date().toISOString(),text:`Requested by ${q.name} (${q.email}${q.phone?', '+q.phone:''}). Priority: ${q.prio||'Normal'}${q.needBy?', needed by '+fmt(q.needBy):''}.`});
   S.tasks.push(t);Object.assign(q,{taskNo:t.no,taskId:t.id,taskDesc:ds,target:tg})}
  Object.assign(q,{status:ok?'approved':'rejected',remarks:rm,decided:new Date().toISOString()});save();$('#rqd').close();tab='reqs';render();rqMail(q)}
 function rqMail(q){const me=S.set.me||'[Your name]',ok=q.status=='approved',dt=fmt(String(q.at).slice(0,10)),
  sub=ok?`Your request ${q.ref} is approved (Task ID ${q.taskNo})`:`Update on your request ${q.ref}`,
- body=`Dear ${q.name},\n\n`+(ok?`Thank you for your request ${q.ref}, submitted on ${dt}. I am pleased to confirm that it has been approved and added to my task list.\n\nTask ID: ${q.taskNo}\nRequest reference: ${q.ref}\nTask: ${q.taskDesc||q.desc}\nTarget closure: ${fmt(q.target)}\n\n`:`Thank you for your request ${q.ref}, submitted on ${dt}. After review, I am unable to take it up at this time.\n\nRequest reference: ${q.ref}\nRequest: ${q.title||q.desc}\n\n`)+`My remarks:\n${q.remarks||'None'}\n\n`+(ok?'I will keep you updated on the progress.\n\n':'Please feel free to raise a new request if the situation changes.\n\n')+`Warm regards,\n${me}`,
+ body=`Dear ${q.name},\n\n`+(ok?`Thank you for your request ${q.ref}, submitted on ${dt}. I am pleased to confirm that it has been approved and added to my task list.\n\nTask ID: ${q.taskNo}\nRequest reference: ${q.ref}\nTask: ${q.taskDesc||q.desc}\nTarget closure: ${fmt(q.target)}\n\n`:`Thank you for your request ${q.ref}, submitted on ${dt}. After review, I am unable to take it up at this time.\n\nRequest reference: ${q.ref}\nRequest: ${rqParts(q).t||q.desc}\n\n`)+`My remarks:\n${q.remarks||'None'}\n\n`+(ok?'I will keep you updated on the progress.\n\n':'Please feel free to raise a new request if the situation changes.\n\n')+`Warm regards,\n${me}`,
  draft=()=>{$('#e_to').value=q.email;$('#e_sub').value=sub;$('#e_body').value=body;$('#eml').showModal()},j=S.set.ejs;
  if(j&&j.svc&&j.tpl&&j.key)fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:j.svc,template_id:j.tpl,user_id:j.key,template_params:{to_email:q.email,to_name:q.name,subject:sub,message:body,reply_to:''}})})
   .then(x=>{if(!x.ok)throw 0;q.mailed=new Date().toISOString();save();toast('Confirmation email sent to '+q.email);if(tab=='reqs')render()}).catch(()=>{toast('Automatic email failed, opening the draft');draft()});
