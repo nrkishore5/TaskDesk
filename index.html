@@ -259,7 +259,7 @@ body.win #sbt svg{width:20px;height:20px;stroke:var(--acc);fill:none;stroke-widt
 <div class="row"><div><label>Date</label><input type="date" id="c_d"></div><div><label>To date (optional)</label><input type="date" id="c_e"></div><div><label>Time (optional)</label><input type="time" id="c_tm"></div></div>
 <label>Details</label><textarea id="c_x" class="grow" rows="3" style="min-height:80px;overflow:hidden"></textarea>
 <div class="row"><button class="pri" data-a="calsave">Save</button><button data-a="calx">Cancel</button><button class="danger" id="c_del" data-a="caldel">Delete</button></div></dialog>
-<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.6.1 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
+<div id="ft">©Kishore NR &nbsp;|&nbsp; Version v.1.6.2 &nbsp;|&nbsp; <span id="sy">This device only</span></div>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -367,7 +367,7 @@ function settings(){const s=S.set;return`<div class="row" style="margin:0 0 6px"
 <details><summary>Display</summary><div><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" style="width:auto" id="s_open" ${s.open?'checked':''}> Show task cards expanded by default</label><p class="meta">Each card also has its own ▸ arrow, and the toolbar above the cards has Expand all / Collapse all.</p></div></details>
 <details><summary>Reminders</summary><div><label>Default follow-up period when transferring (days)</label><input type="number" min="1" id="s_days" value="${s.days}"></div></details>
 <details><summary>Email signature</summary><div><label>Your name (used in generated emails)</label><input id="s_me" value="${esc(s.me)}"></div></details>
-<details><summary>Notifications</summary><div><p class="meta">Status: ${isApp()?'Android notifications':('Notification' in window?Notification.permission:'not supported')}. Overdue, due-today and follow-up alerts also pop up when you open the app.</p><div class="row"><button data-a="notif">Enable notifications</button><button data-a="ntest">Send test notification</button></div></div></details>
+${holSettings()}<details><summary>Notifications</summary><div><p class="meta">Status: ${isApp()?'Android notifications':('Notification' in window?Notification.permission:'not supported')}. Overdue, due-today and follow-up alerts also pop up when you open the app.</p><div class="row"><button data-a="notif">Enable notifications</button><button data-a="ntest">Send test notification</button></div></div></details>
 <details><summary>Account</summary><div><p class="meta">${AU&&AU.currentUser?'Signed in as '+esc(AU.currentUser.email):'Not signed in. Data stays on this device.'}</p><div class="row"><button data-a="lgout">Sign out</button></div></div></details>
 <details><summary>Backup</summary><div><p class="meta">Your data syncs through Firebase while you are signed in, so laptop and phone stay the same. Export a backup now and then; importing a backup replaces the synced data.</p><div class="row"><button data-a="export">Export backup</button><button data-a="impb">Import backup</button><input type="file" id="s_imp" accept=".json" hidden></div></div></details>
 <details><summary>Open automatically when the laptop starts</summary><div><p><b>Windows:</b> save TaskDesk.html in a permanent folder, right-click it, choose Create shortcut, press Win+R, type <code>shell:startup</code>, press Enter, and move the shortcut into that folder.</p><p><b>Mac:</b> System Settings, General, Login Items, add TaskDesk.html.</p><p class="meta">Always open the same file in the same browser, or your saved tasks will appear empty.</p></div></details>`}
@@ -538,6 +538,8 @@ function act(a,id,b){const t=S.tasks.find(x=>x.id===id),v=i=>$('#'+i).value;
   if(calEdit)Object.assign(S.cal.find(x=>x.id===calEdit),o);else S.cal.push(Object.assign({id:'c'+Date.now()},o));
   calD=dt;save();$('#cfrm').close();render();toast('Saved');break}
  case'caldel':cf('Delete this calendar entry?',()=>{S.cal=S.cal.filter(x=>x.id!==calEdit);save();$('#cfrm').close();render()});break;
+ case'holtpl':{const csv="\uFEFFDate,Holiday or festival name,Type\r\n2028-01-01,New Year's Day,Holiday\r\n2028-01-15,Pongal,Holiday\r\n2028-02-26,Maha Shivaratri,Festival\r\n";const lk=document.createElement('a');lk.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));lk.download='TaskDesk-holiday-list-template.csv';lk.click();break}
+ case'holdel':cf('Remove all uploaded holidays and festivals?',()=>{S.cal=S.cal.filter(e=>e.src!='upload');save();render()});break;
  case'popx':$('#pop').close();break;
  case'notif':if(isApp()){askLN();break}if(!('Notification' in window)){toast('Notifications are not supported here');break}Notification.requestPermission().then(p=>{toast('Notifications '+p);notify();render()});break;
  case'addm':{if(!need(v('m_n'),'Enter the member name'))return;S.team.push({id:'m'+Date.now(),name:v('m_n').trim(),role:v('m_r').trim()});save();render();break}
@@ -790,14 +792,15 @@ const OBS=[['02-14',"Valentine's Day"],['03-08',"International Women's Day"],['0
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
 function islam(y){const out=[],f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}),nm={'10-1':'Ramzan (Id-ul-Fitr)','12-10':'Bakrid (Id-ul-Zuha)','1-10':'Muharram','3-12':'Milad-un-Nabi'};
  for(let d=new Date(y,0,1);d.getFullYear()==y;d.setDate(d.getDate()+1)){const p=f.formatToParts(d),k=(+p.find(x=>x.type=='month').value)+'-'+(+p.find(x=>x.type=='day').value);if(nm[k]){const x=new Date(d);x.setDate(x.getDate()+1);out.push([ymd(x.getFullYear(),x.getMonth(),x.getDate()),nm[k]])}}return out}
+const upY=y=>S.cal.some(e=>e.src=='upload'&&e.date.slice(0,4)==y);
 const HC={};
 function holy(y){if(HC[y])return HC[y];const m={},add=(d,n,t,a)=>{(m[d]=m[d]||[]).push({n,t,a})};
  if(HOL[y])HOL[y].forEach(([md,n,t])=>add(y+'-'+md,n,t));
- else{FIXH.forEach(([md,n])=>add(y+'-'+md,n,'h',1));add(y+'-01-'+(y>=2026?'15':'14'),'Pongal','h',1);
-  const e=easter(y),g=new Date(e);g.setDate(e.getDate()-2);add(ymd(g.getFullYear(),g.getMonth(),g.getDate()),'Good Friday','h',1);add(ymd(e.getFullYear(),e.getMonth(),e.getDate()),'Easter Sunday','f',1);
+ else{FIXH.forEach(([md,n])=>add(y+'-'+md,n,'h'));add(y+'-01-'+(y>=2026?'15':'14'),'Pongal','h',1);
+  const e=easter(y),g=new Date(e);g.setDate(e.getDate()-2);add(ymd(g.getFullYear(),g.getMonth(),g.getDate()),'Good Friday','h');add(ymd(e.getFullYear(),e.getMonth(),e.getDate()),'Easter Sunday','f');
   try{islam(y).forEach(([d,n])=>add(d,n,'h',1))}catch(x){}}
  OBS.forEach(([md,n])=>add(y+'-'+md,n,'f'));return HC[y]=m}
-function dayInfo(d){const L=(holy(+d.slice(0,4))[d]||[]).slice();
+function dayInfo(d){const L=(holy(+d.slice(0,4))[d]||[]).filter(x=>!(x.a&&upY(d.slice(0,4))));
  S.cal.forEach(e=>{if((e.type=='holiday'||e.type=='festival')&&e.date<=d&&(e.to||e.date)>=d)L.push({n:e.title,t:e.type=='holiday'?'h':'f'})});
  return{hol:L.filter(x=>x.t=='h'),fes:L.filter(x=>x.t=='f'),E:S.cal.filter(e=>e.type!='holiday'&&e.type!='festival'&&e.date<=d&&(e.to||e.date)>=d).sort((a,b)=>(a.time||'').localeCompare(b.time||''))}}
 const isPlan=e=>e.type!='holiday'&&e.type!='festival',calUpcoming=()=>S.cal.filter(e=>isPlan(e)&&(e.to||e.date)>=today()).length;
@@ -812,7 +815,7 @@ function calItem(e){const T={travel:'Travel',plan:'Plan',note:'Note',holiday:'Ho
  return`<div class="ce" data-id="${e.id}"><span class="tp t-${e.type}">${T}</span><div class="cb"><b>${esc(e.title)}</b><small class="meta">${fmt(e.date)}${e.to&&e.to!=e.date?' to '+fmt(e.to):''}${e.time?', '+esc(e.time):''}</small>${e.text?`<div class="ctx">${esc(e.text)}</div>`:''}</div><button class="ic" data-a="calen" title="Edit">${IED}</button></div>`}
 const holChip=x=>`<span class="hch ${x.t=='h'?'ch':'cf'}">${esc(x.n)}${x.a?' (approx.)':''}</span>`;
 function calDay(){const I=dayInfo(calD),dt=new Date(calD+'T00:00:00');
- return`<div class="panel"><h3>${dt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>${I.hol.concat(I.fes).map(holChip).join('')}${I.E.length?I.E.map(calItem).join(''):'<p class="meta">No travel notes or plans for this day. Press + Add.</p>'}</div>`}
+ return`<div class="panel"><h3>${dt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>${I.hol.concat(I.fes).map(holChip).join('')}${S.cal.filter(e=>!isPlan(e)&&e.date<=calD&&(e.to||e.date)>=calD).map(calItem).join('')}${I.E.length?I.E.map(calItem).join(''):'<p class="meta">No travel notes or plans for this day. Press + Add.</p>'}</div>`}
 function calMonth(){const d=new Date(calD+'T00:00:00'),y=d.getFullYear(),m=d.getMonth(),p=y+'-'+pad(m+1),hl=[];
  for(let i=1;i<=dim(y,m);i++){const ds=ymd(y,m,i),I=dayInfo(ds);I.hol.concat(I.fes).forEach(x=>hl.push([ds,x]))}
  const el=S.cal.filter(e=>isPlan(e)&&e.date.slice(0,7)<=p&&(e.to||e.date).slice(0,7)>=p).sort((a,b)=>a.date.localeCompare(b.date));
@@ -822,7 +825,7 @@ function calYear(){const y=new Date(calD+'T00:00:00').getFullYear();let g='';
  const el=S.cal.filter(e=>isPlan(e)&&e.date.slice(0,4)<=y&&(e.to||e.date).slice(0,4)>=y).sort((a,b)=>a.date.localeCompare(b.date)),hy=[];
  for(let m=0;m<12;m++)for(let i=1;i<=dim(y,m);i++){const ds=ymd(y,m,i),I=dayInfo(ds);I.hol.concat(I.fes).forEach(x=>hy.push([ds,x]))}
  let pl='',last='';el.forEach(e=>{const k=e.date.slice(0,7);if(k!=last){last=k;pl+=`<h4 style="margin:10px 0 2px">${MN[+k.slice(5)-1]} ${k.slice(0,4)}</h4>`}pl+=calItem(e)});
- return`<div class="yg">${g}</div><div class="panel"><h3>Travel notes and plans in ${y}</h3>${pl||'<p class="meta">Nothing planned for this year yet.</p>'}</div><details class="panel"><summary>Holidays and festivals in ${y} (${hy.length})</summary><div>${hy.map(([ds,x])=>`<div class="trow"><span class="cdot ${x.t=='h'?'ch':'cf'}"></span><span class="ttl">${esc(x.n)}${x.a?' (approx.)':''}</span><span class="meta">${fmt(ds)}</span></div>`).join('')}${HOL[y]?'':'<p class="meta">Dates for this year are calculated and may differ by a day. Add your own holidays or festivals with + Add.</p>'}</div></details>`}
+ return`<div class="yg">${g}</div><div class="panel"><h3>Travel notes and plans in ${y}</h3>${pl||'<p class="meta">Nothing planned for this year yet.</p>'}</div><details class="panel"><summary>Holidays and festivals in ${y} (${hy.length})</summary><div>${hy.map(([ds,x])=>`<div class="trow"><span class="cdot ${x.t=='h'?'ch':'cf'}"></span><span class="ttl">${esc(x.n)}${x.a?' (approx.)':''}</span><span class="meta">${fmt(ds)}</span></div>`).join('')}${HOL[y]||upY(y)?'':'<p class="meta">Dates for this year are calculated and may differ by a day. Add your own holidays or festivals with + Add.</p>'}</div></details>`}
 function calTab(){const d=new Date(calD+'T00:00:00'),y=d.getFullYear(),m=d.getMonth(),cy=new Date().getFullYear(),ys=[];
  for(let i=cy-5;i<=cy+10;i++)ys.push(i);if(!ys.includes(y)){ys.push(y);ys.sort((a,b)=>a-b)}
  return`<div class="row cbar"><div class="seg">${['day','month','year'].map(v=>`<button data-a="calv" data-v="${v}" class="${calV==v?'on':''}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div><button data-a="calprev" title="Previous">‹</button><button data-a="calnext" title="Next">›</button><button data-a="caltoday">Today</button><select id="cal_y">${ys.map(v=>`<option ${v==y?'selected':''}>${v}</option>`).join('')}</select>${calV!='year'?`<select id="cal_m">${MN.map((n,i)=>`<option value="${i}" ${i==m?'selected':''}>${n}</option>`).join('')}</select>`:''}<button class="pri" data-a="caladd">+ Add</button></div>
@@ -830,6 +833,41 @@ function calTab(){const d=new Date(calD+'T00:00:00'),y=d.getFullYear(),m=d.getMo
 function calForm(id){calEdit=id||null;const e=S.cal.find(x=>x.id===id)||{type:'travel',title:'',date:calD,to:'',time:'',text:''};
  $('#c_h').textContent=id?'Edit entry':'Add to calendar';$('#c_t').value=e.type;$('#c_ti').value=e.title;$('#c_d').value=e.date;$('#c_e').value=e.to||'';$('#c_tm').value=e.time||'';$('#c_x').value=e.text||'';$('#c_del').style.display=id?'':'none';$('#cfrm').showModal();growAll()}
 document.addEventListener('change',e=>{const i=e.target;if(i.id=='cal_y'||i.id=='cal_m'){const d=new Date(calD+'T00:00:00');calD=ymd(i.id=='cal_y'?+i.value:d.getFullYear(),i.id=='cal_m'?+i.value:d.getMonth(),1);render()}});
+function holSettings(){const U=S.cal.filter(e=>e.src=='upload'),ys=[...new Set(U.map(e=>e.date.slice(0,4)))].sort();
+ return`<details><summary>Holiday list</summary><div><p class="meta">Upload your holiday and festival list as an Excel (.xlsx) or CSV file with the columns Date, Name and Type (Holiday or Festival). They appear in the Calendar in red (holidays) and purple (festivals). Dates can be like 2028-01-15, 15-01-2028 or 15 Jan 2028.</p><p class="meta">${U.length?U.length+' uploaded for '+ys.join(', ')+'.':'Nothing uploaded yet.'}</p><div class="row"><input type="file" id="hl_f" accept=".csv,.txt,.xlsx"><button data-a="holtpl">Download template</button>${U.length?'<button class="danger" data-a="holdel">Remove uploaded list</button>':''}</div></div></details>`}
+function csvRows(t){t=t.replace(/^\uFEFF/,'');const first=t.split(/\r?\n/)[0]||'',dl=[',',';','\t'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0],rows=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==dl){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
+ if(c||r.length){r.push(c);rows.push(r)}return rows}
+async function inflateRaw(b){return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()}
+async function xlsxRows(file){const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);
+ let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw 0;
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+ for(let i=0;i<n;i++){if(dv.getUint32(p,true)!=0x02014b50)break;const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true),name=new TextDecoder().decode(buf.slice(p+46,p+46+nl));files[name]={meth,cs,off};p+=46+nl+el+cl}
+ const get=async nm=>{const f=files[nm];if(!f)return null;const o=f.off,l=dv.getUint16(o+26,true)+dv.getUint16(o+28,true),d=buf.slice(o+30+l,o+30+l+f.cs);return new TextDecoder().decode(f.meth==8?await inflateRaw(d):d)};
+ const ss=await get('xl/sharedStrings.xml'),sh=Object.keys(files).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];if(!sh)throw 0;
+ const strs=ss?[...new DOMParser().parseFromString(ss,'application/xml').getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+ const doc=new DOMParser().parseFromString(await get(sh),'application/xml'),rows=[];
+ [...doc.getElementsByTagName('row')].forEach(r=>{const row=[];[...r.getElementsByTagName('c')].forEach(c=>{const ref=c.getAttribute('r')||'',col=ref.replace(/\d/g,'').split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],is=c.getElementsByTagName('t')[0];
+  row[col]=t=='s'&&v?strs[+v.textContent]:t=='inlineStr'&&is?is.textContent:v?v.textContent:''});rows.push(row)});
+ return rows.map(r=>Array.from(r,x=>x==null?'':x))}
+function holDate(v){v=String(v==null?'':v).trim();if(!v)return'';let m,o='';
+ if(/^\d{5}(\.\d+)?$/.test(v))o=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5).toISOString().slice(0,10);
+ else if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v))o=ymd(+m[1],+m[2]-1,+m[3]);
+ else if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/.exec(v))o=ymd(+m[3]<100?2000+(+m[3]):+m[3],+m[2]-1,+m[1]);
+ else if(m=/^(\d{1,2})[\s-]+([A-Za-z]{3,9})[\s,.-]+(\d{4})/.exec(v)){const mi=MN.findIndex(x=>x.toLowerCase().startsWith(m[2].slice(0,3).toLowerCase()));if(mi>=0)o=ymd(+m[3],mi,+m[1])}
+ if(!o)return'';const x=new Date(o+'T00:00:00');return !isNaN(x)&&ymd(x.getFullYear(),x.getMonth(),x.getDate())==o?o:''}
+function holImport(rows){rows=rows.filter(r=>r.some(c=>String(c==null?'':c).trim()));if(!rows.length)return'The file is empty';
+ let ci={d:0,n:1,t:2};const hdr=rows[0].map(c=>String(c||'').toLowerCase());
+ if(hdr.some(c=>/date/.test(c))){const f=re=>hdr.findIndex(c=>re.test(c));ci={d:f(/date/),n:f(/name|holiday|occasion|festival|description|title|event/),t:f(/type|kind|category/)};rows=rows.slice(1);if(ci.n<0)ci.n=hdr.findIndex((c,i)=>i!=ci.d&&i!=ci.t)}
+ let add=0,skip=0,bad=0;
+ rows.forEach(r=>{const d=holDate(r[ci.d]),n=String(r[ci.n]==null?'':r[ci.n]).trim();if(!d||!n){bad++;return}
+  const ty=/fest/i.test(String(r[ci.t]||''))?'festival':'holiday',nl=n.toLowerCase();
+  if(S.cal.some(e=>e.date==d&&String(e.title).toLowerCase()==nl)||(holy(+d.slice(0,4))[d]||[]).some(x=>!x.a&&x.n.toLowerCase()==nl)){skip++;return}
+  S.cal.push({id:'c'+Date.now()+Math.floor(Math.random()*1e6),type:ty,title:n,date:d,to:'',time:'',text:'',src:'upload'});add++});
+ if(add){save();render()}
+ return'Added '+add+(add==1?' entry':' entries')+(skip?', skipped '+skip+' already listed':'')+(bad?', ignored '+bad+' unreadable row'+(bad==1?'':'s'):'')}
+async function holFile(f){try{const rows=f.name.toLowerCase().endsWith('.xlsx')?await xlsxRows(f):csvRows(await f.text());toast(holImport(rows))}catch(e){toast('Could not read this file. Please use the template (Excel or CSV).')}}
+document.addEventListener('change',e=>{if(e.target.id=='hl_f'&&e.target.files[0]){holFile(e.target.files[0]);e.target.value=''}});
 function crList(){const e=$('#cr_list');if(!e)return;const L=crItems();e.innerHTML=L.map(i=>`<label class="ck"><input type="checkbox" class="cl_ck" value="${i.id}" ${crSel.has(i.id)?'checked':''}><span>${esc(i.txt.slice(0,110))}${i.on?', closed '+fmt(i.on):''}</span></label>`).join('')||'<p class="meta">No closed items match.</p>';crCount(L.length)}
 const crCount=n=>{const e=$('#cr_n');if(e)e.textContent=(n==null?$$('.cl_ck').length:n)+' shown, '+crSel.size+' selected'};
 const grow=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'},growAll=()=>$$('#mfrm .grow').forEach(grow);
